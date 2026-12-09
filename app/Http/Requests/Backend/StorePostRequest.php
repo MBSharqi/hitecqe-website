@@ -23,7 +23,7 @@ class StorePostRequest extends FormRequest
     {
         return [
             'title' => ['required', 'string', 'max:160'],
-            'excerpt' => ['required', 'string', 'max:300'],
+            'excerpt' => ['required', 'string', 'max:255'],
             'body' => ['required', 'string'],
             'cover_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
             'status' => ['required', Rule::in(['draft', 'published'])],

@@ -9,7 +9,7 @@
 
     <div class="admin-field admin-field--full">
         <label for="excerpt">Excerpt</label>
-        <textarea id="excerpt" name="excerpt" rows="3" required>{{ old('excerpt', $post->excerpt ?? '') }}</textarea>
+        <textarea id="excerpt" name="excerpt" rows="3" maxlength="255" required>{{ old('excerpt', $post->excerpt ?? '') }}</textarea>
         @error('excerpt')
             <p class="admin-error">{{ $message }}</p>
         @enderror

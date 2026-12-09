@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Arr;
 
 class SiteSetting extends Model
 {
@@ -18,7 +19,8 @@ class SiteSetting extends Model
 
     public static function current(): self
     {
-        $defaults = config('content.settings', []);
+        $settings = new static;
+        $defaults = Arr::only(config('content.settings', []), $settings->getFillable());
 
         return static::query()->firstOrCreate(
             ['id' => 1],

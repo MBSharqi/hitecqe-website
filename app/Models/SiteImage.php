@@ -33,15 +33,15 @@ class SiteImage extends Model
 
     public static function hasUpload(string $slot): bool
     {
-        return filled(static::keyed()->get($slot)?->path);
+        return static::keyed()->get($slot)?->url() !== null;
     }
 
     public static function urlFor(string $slot): string
     {
         $image = static::keyed()->get($slot);
 
-        if (filled($image?->path)) {
-            return $image->url();
+        if ($url = $image?->url()) {
+            return $url;
         }
 
         $default = config('site_images.defaults')[$slot] ?? null;
@@ -55,7 +55,7 @@ class SiteImage extends Model
 
     public function url(): ?string
     {
-        if (! $this->path) {
+        if (! $this->path || preg_match('/\.svgz?$/i', $this->path)) {
             return null;
         }
 

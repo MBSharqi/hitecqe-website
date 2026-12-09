@@ -5,6 +5,9 @@
 
     RewriteEngine On
 
+    # Block previously uploaded SVGs before serving files from the public disk.
+    RewriteRule ^storage/site/brand/.*\.svgz?$ - [F,NC]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]

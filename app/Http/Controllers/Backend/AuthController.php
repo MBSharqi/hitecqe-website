@@ -22,13 +22,17 @@ class AuthController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        if (! Auth::attempt($credentials, $request->boolean('remember'))) {
+        if (! Auth::attempt($credentials + ['is_admin' => true], $request->boolean('remember'))) {
             return back()
                 ->withInput($request->only('email', 'remember'))
                 ->withErrors(['email' => 'These credentials do not match our records.']);
         }
 
         $request->session()->regenerate();
+        $request->session()->put(
+            'password_hash_'.Auth::getDefaultDriver(),
+            Auth::hashPasswordForCookie(Auth::user()->getAuthPassword())
+        );
 
         return redirect()->intended(route('admin.dashboard'));
     }

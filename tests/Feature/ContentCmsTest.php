@@ -12,7 +12,7 @@ class ContentCmsTest extends TestCase
 
     public function test_site_settings_appear_on_contact_and_footer(): void
     {
-        $admin = User::factory()->create();
+        $admin = User::factory()->admin()->create();
 
         $this->actingAs($admin)
             ->put('/admin/settings', [
@@ -35,7 +35,7 @@ class ContentCmsTest extends TestCase
 
     public function test_home_content_can_be_updated_from_admin(): void
     {
-        $admin = User::factory()->create();
+        $admin = User::factory()->admin()->create();
 
         $this->actingAs($admin)
             ->put('/admin/content/home', [
@@ -84,7 +84,7 @@ class ContentCmsTest extends TestCase
 
     public function test_about_and_services_content_can_be_updated(): void
     {
-        $admin = User::factory()->create();
+        $admin = User::factory()->admin()->create();
 
         $this->actingAs($admin)
             ->put('/admin/content/about', [

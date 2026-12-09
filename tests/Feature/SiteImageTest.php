@@ -24,7 +24,7 @@ class SiteImageTest extends TestCase
     {
         Storage::fake('public');
 
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
         $file = UploadedFile::fake()->image('hero.jpg', 1600, 900);
 
         $this->actingAs($user)
@@ -50,7 +50,7 @@ class SiteImageTest extends TestCase
     {
         Storage::fake('public');
 
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
 
         $this->actingAs($user)
             ->put(route('admin.images.update', 'unknown.slot'), [
@@ -70,7 +70,7 @@ class SiteImageTest extends TestCase
     {
         Storage::fake('public');
 
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
         $file = UploadedFile::fake()->image('logo.png', 256, 256);
 
         $this->actingAs($user)
@@ -94,7 +94,7 @@ class SiteImageTest extends TestCase
 
     public function test_admin_images_page_includes_brand_slots(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
 
         $this->actingAs($user)
             ->get(route('admin.images.index'))
@@ -107,5 +107,29 @@ class SiteImageTest extends TestCase
             ->assertSee('Default page background')
             ->assertSee('Page background')
             ->assertDontSee('Featured project');
+    }
+
+    public function test_brand_slots_reject_svg_uploads(): void
+    {
+        Storage::fake('public');
+        $this->actingAs(User::factory()->admin()->create());
+
+        foreach (['brand.logo', 'brand.favicon'] as $slot) {
+            $this->put(route('admin.images.update', $slot), [
+                'image' => UploadedFile::fake()->createWithContent('brand.svg', '<svg xmlns="http://www.w3.org/2000/svg"/>'),
+            ])->assertSessionHasErrors('image');
+        }
+
+        $this->assertDatabaseCount('site_images', 0);
+        Storage::disk('public')->assertDirectoryEmpty('/');
+    }
+
+    public function test_previously_uploaded_svg_uses_the_bundled_logo_fallback(): void
+    {
+        SiteImage::query()->create(['slot' => 'brand.logo', 'path' => 'site/brand/old-logo.svg']);
+
+        $this->get('/')->assertOk()
+            ->assertSee('images/logo/hitecqe-mark.svg', false)
+            ->assertDontSee('old-logo.svg', false);
     }
 }

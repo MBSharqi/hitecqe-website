@@ -37,7 +37,7 @@
 
                 <div class="admin-field">
                     <label for="phone_link">Phone link <span>(tel:)</span></label>
-                    <input id="phone_link" type="text" name="phone_link" value="{{ old('phone_link', $settings['phone_link']) }}" placeholder="+94772067857">
+                    <input id="phone_link" type="text" name="phone_link" value="{{ old('phone_link', $settings['phone_link']) }}" placeholder="+94788121318">
                     <p class="admin-help">Digits only for click-to-call. Leave empty to auto-build from phone.</p>
                     @error('phone_link') <p class="admin-error">{{ $message }}</p> @enderror
                 </div>

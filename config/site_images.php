@@ -12,15 +12,15 @@ return [
             'slots' => [
                 'brand.logo' => [
                     'label' => 'Logo',
-                    'hint' => 'Shown in the header, footer, and admin. PNG, JPG, WebP, or SVG. Falls back to the default mark if empty.',
-                    'accept' => 'image/jpeg,image/png,image/webp,image/svg+xml',
-                    'rules' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,svg', 'max:2048'],
+                    'hint' => 'Shown in the header, footer, and admin. PNG, JPG, or WebP. Falls back to the default mark if empty.',
+                    'accept' => 'image/jpeg,image/png,image/webp',
+                    'rules' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
                 ],
                 'brand.favicon' => [
                     'label' => 'Favicon',
-                    'hint' => 'Browser tab icon. PNG, SVG, ICO, JPG, or WebP. Falls back to the default mark if empty.',
-                    'accept' => 'image/jpeg,image/png,image/webp,image/svg+xml,image/x-icon,.ico',
-                    'rules' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,svg,ico', 'max:1024'],
+                    'hint' => 'Browser tab icon. PNG, ICO, JPG, or WebP. Falls back to the default mark if empty.',
+                    'accept' => 'image/jpeg,image/png,image/webp,image/x-icon,.ico',
+                    'rules' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,ico', 'max:1024'],
                 ],
             ],
         ],
@@ -93,12 +93,12 @@ return [
                     'rules' => ['required', 'file', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
                 ],
                 'services.engineering' => [
-                    'label' => 'Engineering',
-                    'hint' => 'Image for web application development.',
+                    'label' => 'Engineering detail',
+                    'hint' => 'Shown in the Services engineering detail, including when no legacy text is saved.',
                 ],
                 'services.design' => [
-                    'label' => 'Design',
-                    'hint' => 'Image for product and UI design.',
+                    'label' => 'Design detail',
+                    'hint' => 'Shown in the Services design detail, including when no legacy text is saved.',
                 ],
             ],
         ],

@@ -81,7 +81,7 @@ class PortfolioAndTestimonialsTest extends TestCase
 
     public function test_admin_can_manage_projects_and_testimonials(): void
     {
-        $admin = User::factory()->create();
+        $admin = User::factory()->admin()->create();
 
         $this->actingAs($admin)
             ->post('/admin/projects', [

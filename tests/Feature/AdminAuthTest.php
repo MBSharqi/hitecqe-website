@@ -5,6 +5,9 @@ namespace Tests\Feature;
 use App\Models\ContactMessage;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class AdminAuthTest extends TestCase
@@ -18,14 +21,12 @@ class AdminAuthTest extends TestCase
 
     public function test_admin_can_log_in_and_view_dashboard(): void
     {
-        $user = User::factory()->create([
-            'email' => 'admin@hitecqe.com',
-            'password' => 'Hitecqe@Admin1',
-        ]);
+        $password = Str::random(24);
+        $user = User::factory()->admin()->create(['password' => $password]);
 
         $this->post('/admin/login', [
             'email' => $user->email,
-            'password' => 'Hitecqe@Admin1',
+            'password' => $password,
         ])->assertRedirect(route('admin.dashboard'));
 
         $this->get('/admin')->assertOk()->assertSee('Dashboard');
@@ -34,14 +35,14 @@ class AdminAuthTest extends TestCase
     public function test_invalid_login_is_rejected(): void
     {
         $this->post('/admin/login', [
-            'email' => 'admin@hitecqe.com',
+            'email' => 'unknown@example.test',
             'password' => 'wrong-password',
         ])->assertSessionHasErrors('email');
     }
 
     public function test_admin_can_view_and_delete_a_message(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
         $message = ContactMessage::query()->create([
             'name' => 'Sara Ali',
             'email' => 'sara@example.com',
@@ -60,5 +61,43 @@ class AdminAuthTest extends TestCase
             ->assertRedirect(route('admin.messages.index'));
 
         $this->assertDatabaseMissing('contact_messages', ['id' => $message->id]);
+    }
+
+    public function test_a_regular_account_cannot_log_into_or_access_admin(): void
+    {
+        $password = Str::random(24);
+        $user = User::factory()->create(['password' => $password]);
+
+        $this->post('/admin/login', ['email' => $user->email, 'password' => $password])
+            ->assertSessionHasErrors('email');
+        $this->assertGuest();
+
+        $this->actingAs($user)->get('/admin/messages')->assertForbidden();
+    }
+
+    public function test_password_change_rejects_other_sessions_and_revokes_remember_tokens(): void
+    {
+        $originalPassword = Str::random(24);
+        $newPassword = Str::random(24).'aA1!';
+        $admin = User::factory()->admin()->create(['password' => $originalPassword]);
+        $previousHash = Auth::hashPasswordForCookie($admin->getAuthPassword());
+
+        $this->actingAs($admin)->withSession(['password_hash_web' => $previousHash])
+            ->put('/admin/password', [
+                'current_password' => $originalPassword,
+                'password' => $newPassword,
+                'password_confirmation' => $newPassword,
+            ])->assertRedirect()
+            ->assertSessionHas('success')
+            ->assertCookieExpired(Auth::getRecallerName());
+
+        $admin->refresh();
+        $this->assertTrue(Hash::check($newPassword, $admin->getAuthPassword()));
+        $this->assertNull($admin->remember_token);
+        $this->get('/admin')->assertOk();
+
+        $this->withSession(['password_hash_web' => $previousHash])
+            ->get('/admin')->assertRedirect(route('admin.login'));
+        $this->assertGuest();
     }
 }

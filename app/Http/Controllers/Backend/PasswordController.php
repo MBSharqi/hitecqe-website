@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Backend;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 
@@ -19,14 +20,17 @@ class PasswordController extends Controller
     {
         $validated = $request->validate([
             'current_password' => ['required', 'current_password'],
-            'password' => ['required', 'confirmed', Password::min(8)],
+            'password' => ['required', 'confirmed', 'different:current_password', Password::defaults()],
         ]);
 
-        $request->user()->update([
+        $user = $request->user();
+        $user->forceFill([
             'password' => $validated['password'],
-        ]);
-
-        $request->session()->regenerate();
+            'remember_token' => null,
+        ])->save();
+        $user->revokeDatabaseSessions();
+        Cookie::queue(Cookie::forget(auth()->guard()->getRecallerName()));
+        $request->session()->regenerate(true);
 
         return back()->with('success', 'Password updated successfully.');
     }

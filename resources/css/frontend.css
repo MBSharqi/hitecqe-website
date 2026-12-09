@@ -908,12 +908,16 @@ body.nav-open {
 .site-footer__logo {
     display: inline-flex;
     width: fit-content;
+    max-width: 100%;
 }
 
 .site-footer__logo img {
+    display: block;
     height: clamp(4rem, 8vw, 5.5rem);
     width: auto;
+    max-width: min(100%, 16rem);
     object-fit: contain;
+    object-position: left center;
 }
 
 .site-footer__about {
@@ -950,8 +954,7 @@ body.nav-open {
     font-weight: 600;
 }
 
-.site-footer__meta a.is-email,
-.site-footer__meta a.is-facebook {
+.site-footer__meta a.is-email {
     color: #818cf8;
 }
 
@@ -976,16 +979,20 @@ body.nav-open {
     transition: color 0.2s ease;
 }
 
-.site-footer__social:hover {
+.site-footer__social:is(:hover, :focus-visible) {
     color: #fff;
 }
 
-.site-footer__social--facebook:hover {
+.site-footer__social--facebook:is(:hover, :focus-visible) {
     color: #1877f2;
 }
 
-.site-footer__social--whatsapp:hover {
+.site-footer__social--whatsapp:is(:hover, :focus-visible) {
     color: #25d366;
+}
+
+.site-footer__social--instagram:is(:hover, :focus-visible) {
+    color: #e4405f;
 }
 
 .site-footer__columns {

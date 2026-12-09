@@ -5,15 +5,9 @@ return [
         'email' => 'hitecqesolutions@gmail.com',
         'notification_email' => 'hitecqesolutions@gmail.com',
         'phone' => '+94 78 812 1318',
-        'phone_link' => '+94788121318',
         'address' => 'Colombo, Sri Lanka',
         'hours' => 'Mon–Fri, 10:00–18:00 SLST',
         'response_note' => 'Usually within 1–2 business days',
-        'facebook' => '',
-        'twitter' => '',
-        'github' => '',
-        'linkedin' => '',
-        'instagram' => '',
     ],
 
     'home' => [

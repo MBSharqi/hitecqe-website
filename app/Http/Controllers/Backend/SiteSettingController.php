@@ -12,8 +12,11 @@ class SiteSettingController extends Controller
 {
     public function edit(): View
     {
+        $settings = SiteSetting::current();
+
         return view('backend.settings.edit', [
-            'settings' => SiteSetting::current()->resolved(),
+            'settings' => $settings->resolved(),
+            'whatsappNumber' => $settings->phone_link,
         ]);
     }
 

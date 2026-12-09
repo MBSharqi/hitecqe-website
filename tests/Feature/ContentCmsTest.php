@@ -6,6 +6,7 @@ use App\Models\PageContent;
 use App\Models\SiteImage;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Once;
 use Tests\TestCase;
 
 class ContentCmsTest extends TestCase
@@ -75,6 +76,62 @@ class ContentCmsTest extends TestCase
             ->assertSee('+94 711 000 111')
             ->assertSee('Colombo 04, Sri Lanka')
             ->assertSee('Mon–Sat, 09:00–17:00 SLST');
+    }
+
+    public function test_admin_can_configure_and_clear_each_footer_social_link(): void
+    {
+        $this->get('/')->assertOk()->assertDontSee('class="site-footer__socials"', false);
+
+        $facebook = 'https://www.facebook.com/hitecqe';
+        $instagram = 'https://www.instagram.com/hitecqe/';
+        $this->actingAs(User::factory()->admin()->create())
+            ->put(route('admin.settings.update'), [
+                'phone' => '+94 711 000 111',
+                'phone_link' => '+94 722 000 222',
+                'facebook_url' => $facebook,
+                'instagram_url' => $instagram,
+            ])->assertRedirect();
+        Once::flush();
+
+        $this->get(route('admin.settings.edit'))->assertOk()
+            ->assertSee('name="facebook_url" value="'.$facebook.'"', false)
+            ->assertSee('name="instagram_url" value="'.$instagram.'"', false);
+
+        $this->get('/')->assertOk()
+            ->assertSee('aria-label="Facebook"', false)
+            ->assertSee('href="'.$facebook.'"', false)
+            ->assertSee('aria-label="Instagram"', false)
+            ->assertSee('href="'.$instagram.'"', false)
+            ->assertSee('aria-label="WhatsApp"', false)
+            ->assertSee('href="https://wa.me/94722000222"', false);
+
+        $this->put(route('admin.settings.update'), [
+            'phone_link' => '',
+            'facebook_url' => '',
+        ])->assertRedirect();
+        Once::flush();
+
+        $this->get('/')->assertOk()
+            ->assertDontSee('aria-label="Facebook"', false)
+            ->assertDontSee('href="'.$facebook.'"', false)
+            ->assertDontSee('https://wa.me/', false)
+            ->assertSee('href="'.$instagram.'"', false)
+            ->assertSee('href="tel:+94711000111"', false);
+        $this->get(route('admin.settings.edit'))->assertOk()
+            ->assertSee('name="phone_link" value=""', false);
+
+        $this->put(route('admin.settings.update'), ['instagram_url' => ''])->assertRedirect();
+        Once::flush();
+        $this->get('/')->assertOk()->assertDontSee('class="site-footer__socials"', false);
+    }
+
+    public function test_admin_social_links_require_http_or_https_urls(): void
+    {
+        $this->actingAs(User::factory()->admin()->create())
+            ->put(route('admin.settings.update'), [
+                'facebook_url' => 'ftp://example.com/facebook',
+                'instagram_url' => 'instagram.com/hitecqe',
+            ])->assertSessionHasErrors(['facebook_url', 'instagram_url']);
     }
 
     public function test_home_content_can_be_updated_from_admin(): void

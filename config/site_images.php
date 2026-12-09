@@ -12,9 +12,15 @@ return [
             'slots' => [
                 'brand.logo' => [
                     'label' => 'Logo',
-                    'hint' => 'Shown in the header, footer, and admin. PNG, JPG, or WebP. Falls back to the default mark if empty.',
+                    'hint' => 'Shown in the header and admin, and in the footer when no footer logo is uploaded. PNG, JPG, or WebP.',
                     'accept' => 'image/jpeg,image/png,image/webp',
                     'rules' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+                ],
+                'footer_logo' => [
+                    'label' => 'Footer Logo (Transparent PNG for Dark Background)',
+                    'hint' => 'Use a light, high-resolution logo with a transparent background. PNG, JPG, or WebP, up to 2 MB. Falls back to the main logo.',
+                    'accept' => 'image/png,image/jpeg,image/webp',
+                    'rules' => ['required', 'image', 'mimes:png,jpg,jpeg,webp', 'max:2048'],
                 ],
                 'brand.favicon' => [
                     'label' => 'Favicon',

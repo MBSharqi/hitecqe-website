@@ -6,7 +6,7 @@
 
 @section('content')
     <div class="admin-actions">
-        <p class="admin-help">Contact details for the website, plus where new contact-form emails should be delivered.</p>
+        <p class="admin-help">Manage public contact details, footer social links, and where contact-form emails are delivered.</p>
     </div>
 
     <section class="admin-panel">
@@ -36,10 +36,22 @@
                 </div>
 
                 <div class="admin-field">
-                    <label for="phone_link">Phone link <span>(tel:)</span></label>
-                    <input id="phone_link" type="text" name="phone_link" value="{{ old('phone_link', $settings['phone_link']) }}" placeholder="+94788121318">
-                    <p class="admin-help">Digits only for click-to-call. Leave empty to auto-build from phone.</p>
+                    <label for="phone_link">WhatsApp / click-to-call number</label>
+                    <input id="phone_link" type="tel" name="phone_link" value="{{ old('phone_link', $whatsappNumber) }}">
+                    <p class="admin-help">Include the country code. Leave blank to hide WhatsApp and use the displayed phone number for calls.</p>
                     @error('phone_link') <p class="admin-error">{{ $message }}</p> @enderror
+                </div>
+
+                <div class="admin-field">
+                    <label for="facebook_url">Facebook URL</label>
+                    <input id="facebook_url" type="url" name="facebook_url" value="{{ old('facebook_url', $settings['facebook_url']) }}" maxlength="2048">
+                    @error('facebook_url') <p class="admin-error">{{ $message }}</p> @enderror
+                </div>
+
+                <div class="admin-field">
+                    <label for="instagram_url">Instagram URL</label>
+                    <input id="instagram_url" type="url" name="instagram_url" value="{{ old('instagram_url', $settings['instagram_url']) }}" maxlength="2048">
+                    @error('instagram_url') <p class="admin-error">{{ $message }}</p> @enderror
                 </div>
 
                 <div class="admin-field">

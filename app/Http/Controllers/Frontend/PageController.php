@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Frontend;
 use App\Http\Controllers\Controller;
 use App\Models\PageContent;
 use App\Models\Project;
+use App\Support\Seo;
 use Illuminate\View\View;
 
 class PageController extends Controller
@@ -36,5 +37,12 @@ class PageController extends Controller
             ->values();
 
         return view('frontend.portfolio.index', compact('featured', 'projects'));
+    }
+
+    public function project(string $slug): View
+    {
+        $project = Project::query()->published()->where('slug', $slug)->firstOrFail();
+
+        return view('frontend.portfolio.show', ['project' => $project, 'seo' => Seo::detail($project)]);
     }
 }

@@ -1,8 +1,5 @@
 @extends('layouts.frontend')
 
-@section('title', 'Services | ' . config('app.name'))
-@section('meta_description', 'Explore Hitecqe services: custom Laravel software, company websites, product UI design, and ongoing maintenance for startups and growing businesses.')
-
 @push('styles')
     @vite('resources/css/services.css')
 @endpush

@@ -44,7 +44,7 @@ function current_page_bg_key(): ?string
         request()->routeIs('home') => 'home',
         request()->routeIs('about') => 'about',
         request()->routeIs('services') => 'services',
-        request()->routeIs('portfolio') => 'portfolio',
+        request()->routeIs('portfolio', 'portfolio.show') => 'portfolio',
         request()->routeIs('blog', 'blog.show') => 'blog',
         request()->routeIs('contact') => 'contact',
         default => null,

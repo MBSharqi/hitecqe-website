@@ -1,9 +1,5 @@
 @extends('layouts.frontend')
 
-@section('title', $post->title . ' | ' . config('app.name'))
-@section('meta_description', $post->excerpt)
-@section('meta_image', $post->cover_url)
-
 @section('content')
     @php $pageBg = page_bg_url('blog'); @endphp
     <article class="post-page">

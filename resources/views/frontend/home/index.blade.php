@@ -1,7 +1,8 @@
 @extends('layouts.frontend')
 
-@section('title', config('app.name') . ' — ' . config('brand.tagline'))
-@section('meta_description', config('app.name') . ' — ' . config('brand.tagline') . '. We design and build Laravel web applications, product interfaces, and company websites for startups and growing businesses.')
+@push('head')
+    <script type="application/ld+json">{!! \Illuminate\Support\Js::encode($organization) !!}</script>
+@endpush
 
 @push('styles')
     @vite('resources/css/home.css')

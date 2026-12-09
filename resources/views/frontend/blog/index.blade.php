@@ -1,8 +1,5 @@
 @extends('layouts.frontend')
 
-@section('title', 'Blog | ' . config('app.name'))
-@section('meta_description', 'Insights from Hitecqe on product design, Laravel engineering, and shipping software with clarity.')
-
 @section('content')
     @php $pageBg = page_bg_url('blog'); @endphp
     <section

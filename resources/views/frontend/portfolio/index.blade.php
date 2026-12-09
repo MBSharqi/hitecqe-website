@@ -1,8 +1,5 @@
 @extends('layouts.frontend')
 
-@section('title', 'Portfolio | ' . config('app.name'))
-@section('meta_description', 'See selected Hitecqe Solutions work — product platforms, dashboards, and company websites built for real use.')
-
 @section('content')
     @php $pageBg = page_bg_url('portfolio'); @endphp
     <section
@@ -36,7 +33,7 @@
                     </div>
                     <div class="featured__content">
                         <p class="eyebrow">Featured project</p>
-                        <h2>{{ $featured->title }}</h2>
+                        <h2><a href="{{ route('portfolio.show', $featured->slug) }}">{{ $featured->title }}</a></h2>
                         <p>{{ $featured->description }}</p>
                         @if ($featured->focus || $featured->outcome)
                             <dl class="featured__meta">
@@ -87,7 +84,7 @@
                             </div>
                             <div class="work__content">
                                 <span class="work__index">{{ str_pad((string) ($index + ($featured ? 2 : 1)), 2, '0', STR_PAD_LEFT) }}</span>
-                                <h3>{{ $project->title }}</h3>
+                                <h3><a href="{{ route('portfolio.show', $project->slug) }}">{{ $project->title }}</a></h3>
                                 <p>{{ $project->description }}</p>
                                 @if ($project->tags)
                                     <p class="work__tags">{{ $project->tags }}</p>

@@ -1,8 +1,12 @@
 @extends('layouts.frontend')
 
-@section('title', 'Page not found | ' . config('app.name'))
-@section('meta_description', 'The page you requested could not be found on Hitecqe.')
-@section('meta_robots', 'noindex, follow')
+@php
+    $seo = [
+        'title' => 'Page not found | '.config('seo.site_name'),
+        'description' => 'The page you requested could not be found on Hitecqe.',
+        'robots' => 'noindex, follow',
+    ] + \App\Support\Seo::page(null);
+@endphp
 
 @section('content')
     <section class="page-hero">

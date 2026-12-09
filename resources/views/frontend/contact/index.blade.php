@@ -1,8 +1,5 @@
 @extends('layouts.frontend')
 
-@section('title', 'Contact | ' . config('app.name'))
-@section('meta_description', 'Contact Hitecqe to discuss your product idea, Laravel app, website rebuild, or upcoming launch.')
-
 @section('content')
     @php $pageBg = page_bg_url('contact'); @endphp
     <section

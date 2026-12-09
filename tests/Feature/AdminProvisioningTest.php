@@ -33,31 +33,34 @@ class AdminProvisioningTest extends TestCase
         $this->artisan('db:seed', ['--class' => DemoContentSeeder::class, '--force' => true])->run();
     }
 
-    public function test_provisioning_rejects_a_weak_password_and_creates_an_admin_with_a_strong_one(): void
+    public function test_default_provisioning_requires_a_confirmed_twelve_character_password(): void
     {
-        $email = 'owner@example.test';
+        $shortPassword = Str::random(7).'aA1!';
         $this->artisan('app:create-admin')
-            ->expectsQuestion('Email address', $email)
-            ->expectsQuestion('Name', 'Site owner')
-            ->expectsQuestion('Password', 'weak')
-            ->expectsQuestion('Confirm password', 'weak')
+            ->expectsQuestion('Password', $shortPassword)
+            ->expectsQuestion('Confirm password', $shortPassword)
+            ->assertFailed();
+
+        $password = Str::random(8).'aA1!';
+        $this->artisan('app:create-admin')
+            ->expectsQuestion('Password', $password)
+            ->expectsQuestion('Confirm password', $password.'x')
             ->assertFailed();
         $this->assertDatabaseCount('users', 0);
 
-        $password = Str::random(24).'aA1!';
         $this->artisan('app:create-admin')
-            ->expectsQuestion('Email address', $email)
-            ->expectsQuestion('Name', 'Site owner')
             ->expectsQuestion('Password', $password)
             ->expectsQuestion('Confirm password', $password)
             ->assertSuccessful();
 
-        $user = User::query()->where('email', $email)->sole();
+        $user = User::query()->sole();
+        $this->assertSame('hitecqesolutions@gmail.com', $user->email);
+        $this->assertSame('Hitecqe Admin', $user->name);
         $this->assertTrue($user->is_admin);
         $this->assertTrue(Hash::check($password, $user->password));
     }
 
-    public function test_replacing_an_existing_account_is_explicit_and_revokes_its_database_sessions(): void
+    public function test_provisioning_an_existing_email_updates_the_same_account_and_revokes_its_sessions(): void
     {
         config(['session.driver' => 'database']);
         $user = User::factory()->create();
@@ -68,24 +71,46 @@ class AdminProvisioningTest extends TestCase
             'last_activity' => now()->timestamp,
         ]);
 
-        $this->artisan('app:create-admin')
-            ->expectsQuestion('Email address', $user->email)
-            ->expectsQuestion('Name', $user->name)
-            ->assertFailed();
-        $this->assertFalse($user->fresh()->is_admin);
-
         $password = Str::random(24).'aA1!';
-        $this->artisan('app:create-admin', ['--replace-existing' => true])
-            ->expectsQuestion('Email address', $user->email)
-            ->expectsQuestion('Name', $user->name)
+        $this->artisan('app:create-admin', [
+            '--email' => strtoupper($user->email),
+            '--name' => 'Site owner',
+        ])
             ->expectsQuestion('Password', $password)
             ->expectsQuestion('Confirm password', $password)
             ->assertSuccessful();
 
         $user->refresh();
+        $this->assertDatabaseCount('users', 1);
+        $this->assertSame('Site owner', $user->name);
         $this->assertTrue($user->is_admin);
         $this->assertNull($user->remember_token);
         $this->assertTrue(Hash::check($password, $user->password));
         $this->assertDatabaseMissing('sessions', ['user_id' => $user->id]);
+    }
+
+    public function test_non_interactive_provisioning_requires_a_password_and_can_read_the_environment_file(): void
+    {
+        $environmentFile = tempnam(sys_get_temp_dir(), 'hitecqe-admin-');
+        $this->app->useEnvironmentPath(dirname($environmentFile))->loadEnvironmentFrom(basename($environmentFile));
+
+        try {
+            $this->artisan('app:create-admin', ['--no-interaction' => true])
+                ->expectsOutput('Set ADMIN_INITIAL_PASSWORD when running with --no-interaction.')
+                ->assertFailed();
+            $this->assertDatabaseCount('users', 0);
+
+            $password = Str::random(24).'aA1!#$';
+            file_put_contents($environmentFile, "ADMIN_INITIAL_PASSWORD='{$password}'\n");
+
+            $this->artisan('app:create-admin', ['--no-interaction' => true])
+                ->assertSuccessful();
+
+            $admin = User::query()->sole();
+            $this->assertTrue($admin->is_admin);
+            $this->assertTrue(Hash::check($password, $admin->password));
+        } finally {
+            unlink($environmentFile);
+        }
     }
 }

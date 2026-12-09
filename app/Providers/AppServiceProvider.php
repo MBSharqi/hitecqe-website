@@ -16,7 +16,7 @@ class AppServiceProvider extends ServiceProvider
     {
         Paginator::useBootstrapFive();
         Gate::define('access-admin', fn (User $user): bool => $user->is_admin === true);
-        Password::defaults(fn () => Password::min(14)->mixedCase()->numbers()->symbols()
+        Password::defaults(fn () => Password::min(12)->mixedCase()->numbers()->symbols()
             ->rules(['regex:/\A.{1,72}\z/s']));
     }
 }

@@ -21,8 +21,8 @@
 
                 <div class="admin-field admin-field--full">
                     <label for="password">New password</label>
-                    <input id="password" type="password" name="password" required minlength="14" maxlength="72" autocomplete="new-password">
-                    <p class="admin-help">Use at least 14 characters with uppercase and lowercase letters, a number, and a symbol.</p>
+                    <input id="password" type="password" name="password" required minlength="12" maxlength="72" autocomplete="new-password">
+                    <p class="admin-help">Use at least 12 characters with uppercase and lowercase letters, a number, and a symbol.</p>
                     @error('password')
                         <p class="admin-error">{{ $message }}</p>
                     @enderror

@@ -1,5 +1,3 @@
-import 'bootstrap/dist/js/bootstrap.bundle.min.js';
-
 const header = document.querySelector('[data-site-header]');
 const menu = document.querySelector('[data-site-menu]');
 const openBtn = document.querySelector('[data-nav-open]');
@@ -94,4 +92,35 @@ waPromptClose?.addEventListener('click', () => {
             waPrompt.hidden = true;
         }
     }, 280);
+});
+
+document.querySelectorAll('[data-faq]').forEach((list) => {
+    list.querySelectorAll('[data-faq-item]').forEach((item) => {
+        const trigger = item.querySelector('[data-faq-trigger]');
+        const panel = item.querySelector('.faq-item__panel');
+
+        if (!trigger || !panel) {
+            return;
+        }
+
+        trigger.addEventListener('click', () => {
+            const isOpen = item.classList.contains('is-open');
+
+            list.querySelectorAll('[data-faq-item]').forEach((other) => {
+                const otherTrigger = other.querySelector('[data-faq-trigger]');
+                const otherPanel = other.querySelector('.faq-item__panel');
+                other.classList.remove('is-open');
+                otherTrigger?.setAttribute('aria-expanded', 'false');
+                if (otherPanel) {
+                    otherPanel.hidden = true;
+                }
+            });
+
+            if (!isOpen) {
+                item.classList.add('is-open');
+                trigger.setAttribute('aria-expanded', 'true');
+                panel.hidden = false;
+            }
+        });
+    });
 });

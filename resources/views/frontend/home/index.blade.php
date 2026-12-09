@@ -33,7 +33,7 @@
                 <span class="hero__grid-lines"></span>
             </div>
             <div class="container-xl hero__grid">
-                <div class="hero_copy">
+                <div class="hero__copy">
                     <p class="hero__eyebrow" data-hero-item>
                         <span class="hero__eyebrow-dot"></span>
                         {{ config('app.name') }}

@@ -44,6 +44,7 @@ class PageContent extends Model
             return [];
         }
 
+        $legacySections = Arr::pull($defaults, 'legacy_sections', []);
         $records = static::query()
             ->where('page', $page)
             ->get()
@@ -59,6 +60,12 @@ class PageContent extends Model
                     $record->data ?? []
                 )
                 : (is_array($sectionDefaults) ? $sectionDefaults : []);
+        }
+
+        foreach (array_keys($legacySections) as $section) {
+            if ($record = $records->get($section)) {
+                $sections[$section] = $record->data ?? [];
+            }
         }
 
         return $sections;
@@ -147,6 +154,90 @@ class PageContent extends Model
             ];
         }
 
+        if ($page === 'services' && $section === 'hero') {
+            return [
+                'badge' => trim((string) ($data['badge'] ?? '')),
+                'title' => trim((string) ($data['title'] ?? '')),
+                'lead' => trim((string) ($data['lead'] ?? '')),
+                'primary_cta' => trim((string) ($data['primary_cta'] ?? '')),
+                'secondary_cta' => trim((string) ($data['secondary_cta'] ?? '')),
+            ];
+        }
+
+        if ($page === 'services' && $section === 'core') {
+            $cards = [];
+
+            foreach ($data['cards'] ?? [] as $card) {
+                $title = trim((string) ($card['title'] ?? ''));
+
+                if ($title === '') {
+                    continue;
+                }
+
+                $cards[] = [
+                    'icon' => trim((string) ($card['icon'] ?? 'code')),
+                    'title' => $title,
+                    'body' => trim((string) ($card['body'] ?? '')),
+                    'tags' => static::normalizeStrings($card['tags'] ?? []),
+                ];
+            }
+
+            return [
+                'eyebrow' => trim((string) ($data['eyebrow'] ?? '')),
+                'title' => trim((string) ($data['title'] ?? '')),
+                'lead' => trim((string) ($data['lead'] ?? '')),
+                'cards' => $cards,
+            ];
+        }
+
+        if ($page === 'services' && $section === 'stack') {
+            $groups = [];
+
+            foreach ($data['groups'] ?? [] as $group) {
+                $label = trim((string) ($group['label'] ?? ''));
+
+                if ($label === '') {
+                    continue;
+                }
+
+                $groups[] = [
+                    'label' => $label,
+                    'items' => static::normalizeStrings($group['items'] ?? []),
+                ];
+            }
+
+            return [
+                'eyebrow' => trim((string) ($data['eyebrow'] ?? '')),
+                'title' => trim((string) ($data['title'] ?? '')),
+                'lead' => trim((string) ($data['lead'] ?? '')),
+                'groups' => $groups,
+            ];
+        }
+
+        if ($page === 'services' && $section === 'why') {
+            return [
+                'eyebrow' => trim((string) ($data['eyebrow'] ?? '')),
+                'title' => trim((string) ($data['title'] ?? '')),
+                'lead' => trim((string) ($data['lead'] ?? '')),
+                'cards' => static::normalizeRows($data['cards'] ?? [], ['title'], [
+                    'title' => '',
+                    'body' => '',
+                ]),
+            ];
+        }
+
+        if ($page === 'services' && $section === 'faq') {
+            return [
+                'eyebrow' => trim((string) ($data['eyebrow'] ?? '')),
+                'title' => trim((string) ($data['title'] ?? '')),
+                'lead' => trim((string) ($data['lead'] ?? '')),
+                'items' => static::normalizeRows($data['items'] ?? [], ['question'], [
+                    'question' => '',
+                    'answer' => '',
+                ]),
+            ];
+        }
+
         return [
             'eyebrow' => trim((string) ($data['eyebrow'] ?? '')),
             'title' => trim((string) ($data['title'] ?? '')),
@@ -212,6 +303,7 @@ class PageContent extends Model
         foreach ($defaults as $key => $value) {
             if (! array_key_exists($key, $stored)) {
                 $stored[$key] = $value;
+
                 continue;
             }
 

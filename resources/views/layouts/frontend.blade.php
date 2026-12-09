@@ -23,7 +23,7 @@
     @vite(['resources/css/frontend.css', 'resources/js/frontend.js'])
     @stack('styles')
 </head>
-<body class="{{ request()->routeIs('home') ? 'is-home' : 'is-inner' }}{{ page_bg_has() ? ' has-page-bg' : '' }}">
+<body class="{{ request()->routeIs('home') ? 'is-home' : '' }}{{ page_bg_has() ? ' has-page-bg' : '' }}">
     <div class="site-wrapper">
         <header class="site-header" data-site-header>
             <a href="{{ route('home') }}" class="brand">
@@ -35,7 +35,7 @@
                 <a href="{{ route('about') }}" class="{{ request()->routeIs('about') ? 'is-active' : '' }}">About</a>
                 <a href="{{ route('services') }}" class="{{ request()->routeIs('services') ? 'is-active' : '' }}">Services</a>
                 <a href="{{ route('portfolio') }}" class="{{ request()->routeIs('portfolio') ? 'is-active' : '' }}">Portfolio</a>
-                <a href="{{ route('blog') }}" class="{{ request()->routeIs('blog') ? 'is-active' : '' }}">Blog</a>
+                <a href="{{ route('blog') }}" class="{{ request()->routeIs('blog', 'blog.show') ? 'is-active' : '' }}">Blog</a>
                 <a href="{{ route('contact') }}" class="{{ request()->routeIs('contact') ? 'is-active' : '' }}">Contact</a>
             </nav>
             <a href="{{ route('contact') }}" class="site-nav__cta">Get Started</a>
@@ -188,11 +188,7 @@
 
                 <div class="site-footer__bottom">
                     <p class="site-footer__copy">&copy; {{ date('Y') }} {{ config('app.name') }}. All rights reserved.</p>
-                    <div class="site-footer__legal">
-                        <a href="{{ route('contact') }}">Privacy Policy</a>
-                        <a href="{{ route('contact') }}">Terms of Service</a>
-                        <a href="{{ route('contact') }}">Security</a>
-                    </div>
+                    <p class="site-footer__note">{{ setting('address') }} · {{ setting('hours') }}</p>
                 </div>
 
                 <div class="site-footer__signature" aria-hidden="true">
@@ -214,7 +210,7 @@
             : null;
     @endphp
     @if ($whatsappUrl)
-        <div class="wa-float" data-wa-float>
+        <div class="wa-float">
             <div class="wa-float__prompt" data-wa-prompt hidden>
                 <button type="button" class="wa-float__prompt-close" data-wa-prompt-close aria-label="Dismiss">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">

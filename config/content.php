@@ -2,10 +2,10 @@
 
 return [
     'settings' => [
-        'email' => 'hello@hitecqe.com',
-        'notification_email' => 'hello@hitecqe.com',
-        'phone' => '+94 772 067 857',
-        'phone_link' => '+94772067857',
+        'email' => 'hitecqesolutions@gmail.com',
+        'notification_email' => 'hitecqesolutions@gmail.com',
+        'phone' => '+94 78 812 1318',
+        'phone_link' => '+94788121318',
         'address' => 'Colombo, Sri Lanka',
         'hours' => 'Mon–Fri, 10:00–18:00 SLST',
         'response_note' => 'Usually within 1–2 business days',
@@ -103,51 +103,132 @@ return [
     ],
 
     'services' => [
+        'legacy_sections' => [
+            'engineering' => 'Engineering',
+            'design' => 'Design',
+            'offerings' => 'Additional services',
+        ],
         'hero' => [
-            'eyebrow' => 'Services',
-            'title' => 'Capabilities tuned for real shipping.',
-            'lead' => 'From product design to Laravel engineering, Hitecqe helps you plan clearly, build cleanly, and launch with confidence.',
+            'badge' => 'End-to-End Digital Product Studio',
+            'title' => 'Transforming Ideas into Powerful Digital Solutions',
+            'lead' => 'From custom Laravel platforms to product interfaces, we design and engineer software that drives real business growth.',
+            'primary_cta' => 'Get a Free Consultation',
+            'secondary_cta' => 'Learn About Us',
         ],
-        'engineering' => [
-            'eyebrow' => 'Engineering',
-            'title' => 'Web application development',
-            'lead' => 'Custom platforms and business applications built on modern Laravel architecture — secure, maintainable, and ready to grow with your company.',
-            'points' => [
-                'Custom web apps and internal tools',
-                'APIs, authentication, and role systems',
-                'MySQL data modeling and performance',
-                'Integrations with third-party services',
+        'core' => [
+            'eyebrow' => 'Core Services',
+            'title' => 'Everything you need to build and scale',
+            'lead' => 'A focused spectrum of software engineering services — designed to take your idea from concept to a live, scalable product.',
+            'cards' => [
+                [
+                    'icon' => 'code',
+                    'title' => 'Custom Software Development',
+                    'body' => 'Tailor-made web platforms and business applications engineered to your workflow — secure, maintainable Laravel architecture ready to grow.',
+                    'tags' => ['Laravel Platforms', 'Business Apps', 'API Integrations', 'Legacy Modernisation'],
+                ],
+                [
+                    'icon' => 'globe',
+                    'title' => 'Web & Company Websites',
+                    'body' => 'High-performance, conversion-ready company sites with clear structure, strong branding, and room to grow into dynamic content.',
+                    'tags' => ['Corporate Websites', 'Marketing Sites', 'CMS-Ready', 'Performance'],
+                ],
+                [
+                    'icon' => 'design',
+                    'title' => 'Product & UI Design',
+                    'body' => 'Research-backed interfaces that are distinctive, intuitive, and built for real users — not templated, not forgettable.',
+                    'tags' => ['UX Flows', 'Wireframing', 'Design Systems', 'Prototypes'],
+                ],
+                [
+                    'icon' => 'support',
+                    'title' => 'Maintenance & Growth Support',
+                    'body' => 'Ongoing iteration after launch — monitoring, feature velocity, and practical improvements so your product keeps moving.',
+                    'tags' => ['Support Retainers', 'Feature Updates', 'Performance Care', 'Security Patches'],
+                ],
             ],
         ],
-        'design' => [
-            'eyebrow' => 'Design',
-            'title' => 'Product & UI design',
-            'lead' => 'Distinctive interfaces and product flows that feel intentional — so your brand looks sharp and your users always know what to do next.',
-            'points' => [
-                'UX flows and information architecture',
-                'Visual systems and interface design',
-                'Responsive layouts for every screen',
-                'Design-to-development handoff',
-            ],
-        ],
-        'offerings' => [
-            'eyebrow' => 'Also available',
-            'title' => 'More ways we help teams ship.',
-            'items' => [
-                ['title' => 'Dynamic company websites', 'body' => 'High-performance marketing sites with clean structure, strong branding, and room to grow into dynamic content later.'],
-                ['title' => 'Maintenance & iteration', 'body' => 'Ongoing support, feature updates, and improvements so your product keeps moving after launch.'],
-                ['title' => 'Technical consulting', 'body' => 'Architecture reviews, stack decisions, and practical guidance when you need a clear technical direction.'],
+        'stack' => [
+            'eyebrow' => 'Technology Stack',
+            'title' => 'Built with the right tools for the job',
+            'lead' => 'Battle-tested, modern technologies — chosen for performance, clarity, and long-term maintainability.',
+            'groups' => [
+                [
+                    'label' => 'Frontend',
+                    'items' => ['Blade', 'Vite', 'JavaScript', 'CSS', 'Responsive UI'],
+                ],
+                [
+                    'label' => 'Backend',
+                    'items' => ['Laravel', 'PHP', 'MySQL', 'REST APIs', 'Queues'],
+                ],
+                [
+                    'label' => 'Product',
+                    'items' => ['UX Flows', 'Figma', 'Design Systems', 'Prototyping'],
+                ],
+                [
+                    'label' => 'Delivery',
+                    'items' => ['Git', 'CI/CD', 'Cloud Hosting', 'Monitoring', 'Documentation'],
+                ],
             ],
         ],
         'process' => [
-            'eyebrow' => 'Engagement',
-            'title' => 'A simple path from idea to release.',
-            'lead' => 'We keep the process light and visible, so progress feels steady and decisions stay easy.',
+            'eyebrow' => 'Our Process',
+            'title' => 'How we bring your vision to life',
+            'lead' => 'A proven, transparent workflow — from first conversation to final deployment.',
             'steps' => [
-                ['title' => 'Scope', 'body' => 'We align on goals, users, timeline, and what success looks like.'],
-                ['title' => 'Design', 'body' => 'Flows and interfaces are shaped before heavy engineering begins.'],
-                ['title' => 'Build', 'body' => 'We develop in focused cycles with clear demos and feedback points.'],
-                ['title' => 'Launch', 'body' => 'We ship cleanly, then support iteration as your product grows.'],
+                ['title' => 'Discovery & Analysis', 'body' => 'We deep-dive into your goals, users, and technical requirements to define a clear, bulletproof scope.'],
+                ['title' => 'UI/UX Design', 'body' => 'We craft flows, prototypes, and a focused design system before heavy engineering begins.'],
+                ['title' => 'Development', 'body' => 'Our engineers build in focused cycles with visible demos, shared progress, and steady feedback.'],
+                ['title' => 'QA & Testing', 'body' => 'Careful testing across devices, browsers, and edge cases so launch feels calm and reliable.'],
+                ['title' => 'Deployment & Support', 'body' => 'We ship cleanly, then support iteration, monitoring, and growth after go-live.'],
+            ],
+        ],
+        'why' => [
+            'eyebrow' => 'Why Choose Us',
+            'title' => 'What makes Hitecqe different',
+            'lead' => 'We don’t just write code — we take ownership of your product’s success, every step of the way.',
+            'cards' => [
+                [
+                    'title' => 'Clear & Transparent Process',
+                    'body' => 'Structured updates, practical timelines, and open scope discussions — no surprises mid-build.',
+                ],
+                [
+                    'title' => 'Focused Engineering Team',
+                    'body' => 'Laravel-first craft with product sense — platforms that stay maintainable as your business grows.',
+                ],
+                [
+                    'title' => 'On-Time, On-Budget Delivery',
+                    'body' => 'We scope, plan, and execute with precision. Your deadline is our commitment, not a suggestion.',
+                ],
+                [
+                    'title' => 'Post-Launch Partnership',
+                    'body' => 'Your project doesn’t end at go-live. We support maintenance, monitoring, and the next features.',
+                ],
+            ],
+        ],
+        'faq' => [
+            'eyebrow' => 'FAQ',
+            'title' => 'Questions we hear every day',
+            'lead' => 'Can’t find your answer? Send us a message.',
+            'items' => [
+                [
+                    'question' => 'How do you estimate project costs?',
+                    'answer' => 'We start with a discovery conversation to understand scope, goals, and constraints. From there we provide a clear proposal — fixed-price or time-and-materials — with no hidden fees.',
+                ],
+                [
+                    'question' => 'Do you offer post-launch support?',
+                    'answer' => 'Yes. Launch includes a settling-in window for fixes, and we offer flexible retainers for ongoing maintenance, monitoring, and feature work.',
+                ],
+                [
+                    'question' => 'Can we sign an NDA before discussing our idea?',
+                    'answer' => 'Absolutely. We can sign a mutual NDA before technical or commercial discussions so your ideas and data stay protected.',
+                ],
+                [
+                    'question' => 'How long does a typical project take?',
+                    'answer' => 'A focused MVP often lands in 8–14 weeks. Larger platforms can run longer. You’ll get a week-by-week plan at the start of the engagement.',
+                ],
+                [
+                    'question' => 'Do you work with clients outside Sri Lanka?',
+                    'answer' => 'Yes — we partner with teams across regions. Communication is in English, and we adapt meeting times to your timezone.',
+                ],
             ],
         ],
         'cta' => [

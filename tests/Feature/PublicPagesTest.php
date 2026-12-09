@@ -53,7 +53,7 @@ class PublicPagesTest extends TestCase
 
         Mail::assertSent(ContactMessageReceived::class, function (ContactMessageReceived $mail) {
             return $mail->contactMessage->email === 'amina@example.com'
-                && $mail->hasTo('hello@hitecqe.com');
+                && $mail->hasTo('hitecqesolutions@gmail.com');
         });
     }
 

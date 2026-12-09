@@ -7,19 +7,29 @@
 @section('content')
     @php
         $hero = old('sections.hero', $content['hero'] ?? []);
-        $engineering = old('sections.engineering', $content['engineering'] ?? []);
-        $design = old('sections.design', $content['design'] ?? []);
-        $offerings = old('sections.offerings', $content['offerings'] ?? []);
+        $core = old('sections.core', $content['core'] ?? []);
+        $stack = old('sections.stack', $content['stack'] ?? []);
         $process = old('sections.process', $content['process'] ?? []);
+        $why = old('sections.why', $content['why'] ?? []);
+        $faq = old('sections.faq', $content['faq'] ?? []);
         $cta = old('sections.cta', $content['cta'] ?? []);
-        $engPoints = \App\Models\PageContent::ensureCount($engineering['points'] ?? [], 4, '');
-        $designPoints = \App\Models\PageContent::ensureCount($design['points'] ?? [], 4, '');
-        $offeringItems = \App\Models\PageContent::ensureCount($offerings['items'] ?? [], 3, ['title' => '', 'body' => '']);
-        $steps = \App\Models\PageContent::ensureCount($process['steps'] ?? [], 4, ['title' => '', 'body' => '']);
+        $cards = \App\Models\PageContent::ensureCount($core['cards'] ?? [], 4, [
+            'icon' => 'code',
+            'title' => '',
+            'body' => '',
+            'tags' => ['', '', '', ''],
+        ]);
+        $groups = \App\Models\PageContent::ensureCount($stack['groups'] ?? [], 4, [
+            'label' => '',
+            'items' => ['', '', '', '', ''],
+        ]);
+        $steps = \App\Models\PageContent::ensureCount($process['steps'] ?? [], 5, ['title' => '', 'body' => '']);
+        $whyCards = \App\Models\PageContent::ensureCount($why['cards'] ?? [], 4, ['title' => '', 'body' => '']);
+        $faqItems = \App\Models\PageContent::ensureCount($faq['items'] ?? [], 5, ['question' => '', 'answer' => '']);
     @endphp
 
     <div class="admin-actions">
-        <p class="admin-help">Edit Services page text. Images stay under Site images.</p>
+        <p class="admin-help">Edit Services page text. Page background stays under Site images → Services.</p>
     </div>
 
     <section class="admin-panel">
@@ -29,46 +39,44 @@
 
             <h2 class="admin-section-title">Hero</h2>
             <div class="admin-form-grid">
-                <div class="admin-field"><label>Eyebrow</label><input type="text" name="sections[hero][eyebrow]" value="{{ $hero['eyebrow'] ?? '' }}"></div>
+                <div class="admin-field admin-field--full"><label>Badge</label><input type="text" name="sections[hero][badge]" value="{{ $hero['badge'] ?? '' }}"></div>
                 <div class="admin-field admin-field--full"><label>Title</label><input type="text" name="sections[hero][title]" value="{{ $hero['title'] ?? '' }}"></div>
                 <div class="admin-field admin-field--full"><label>Lead</label><textarea name="sections[hero][lead]" rows="3">{{ $hero['lead'] ?? '' }}</textarea></div>
+                <div class="admin-field"><label>Primary CTA</label><input type="text" name="sections[hero][primary_cta]" value="{{ $hero['primary_cta'] ?? '' }}"></div>
+                <div class="admin-field"><label>Secondary CTA</label><input type="text" name="sections[hero][secondary_cta]" value="{{ $hero['secondary_cta'] ?? '' }}"></div>
             </div>
 
-            <h2 class="admin-section-title">Engineering</h2>
+            <h2 class="admin-section-title">Core Services</h2>
             <div class="admin-form-grid">
-                <div class="admin-field"><label>Eyebrow</label><input type="text" name="sections[engineering][eyebrow]" value="{{ $engineering['eyebrow'] ?? '' }}"></div>
-                <div class="admin-field admin-field--full"><label>Title</label><input type="text" name="sections[engineering][title]" value="{{ $engineering['title'] ?? '' }}"></div>
-                <div class="admin-field admin-field--full"><label>Lead</label><textarea name="sections[engineering][lead]" rows="3">{{ $engineering['lead'] ?? '' }}</textarea></div>
-                @foreach ($engPoints as $index => $point)
-                    <div class="admin-field admin-field--full">
-                        <label>Point {{ $index + 1 }}</label>
-                        <input type="text" name="sections[engineering][points][{{ $index }}]" value="{{ $point }}">
-                    </div>
-                @endforeach
+                <div class="admin-field"><label>Eyebrow</label><input type="text" name="sections[core][eyebrow]" value="{{ $core['eyebrow'] ?? '' }}"></div>
+                <div class="admin-field admin-field--full"><label>Title</label><input type="text" name="sections[core][title]" value="{{ $core['title'] ?? '' }}"></div>
+                <div class="admin-field admin-field--full"><label>Lead</label><textarea name="sections[core][lead]" rows="2">{{ $core['lead'] ?? '' }}</textarea></div>
             </div>
-
-            <h2 class="admin-section-title">Design</h2>
-            <div class="admin-form-grid">
-                <div class="admin-field"><label>Eyebrow</label><input type="text" name="sections[design][eyebrow]" value="{{ $design['eyebrow'] ?? '' }}"></div>
-                <div class="admin-field admin-field--full"><label>Title</label><input type="text" name="sections[design][title]" value="{{ $design['title'] ?? '' }}"></div>
-                <div class="admin-field admin-field--full"><label>Lead</label><textarea name="sections[design][lead]" rows="3">{{ $design['lead'] ?? '' }}</textarea></div>
-                @foreach ($designPoints as $index => $point)
-                    <div class="admin-field admin-field--full">
-                        <label>Point {{ $index + 1 }}</label>
-                        <input type="text" name="sections[design][points][{{ $index }}]" value="{{ $point }}">
-                    </div>
-                @endforeach
-            </div>
-
-            <h2 class="admin-section-title">Offerings</h2>
-            <div class="admin-form-grid">
-                <div class="admin-field"><label>Eyebrow</label><input type="text" name="sections[offerings][eyebrow]" value="{{ $offerings['eyebrow'] ?? '' }}"></div>
-                <div class="admin-field admin-field--full"><label>Title</label><input type="text" name="sections[offerings][title]" value="{{ $offerings['title'] ?? '' }}"></div>
-            </div>
-            @foreach ($offeringItems as $index => $item)
+            @foreach ($cards as $index => $card)
+                @php $tags = \App\Models\PageContent::ensureCount($card['tags'] ?? [], 4, ''); @endphp
                 <div class="admin-form-grid admin-form-block">
-                    <div class="admin-field"><label>Offering {{ $index + 1 }} title</label><input type="text" name="sections[offerings][items][{{ $index }}][title]" value="{{ $item['title'] ?? '' }}"></div>
-                    <div class="admin-field admin-field--full"><label>Body</label><textarea name="sections[offerings][items][{{ $index }}][body]" rows="2">{{ $item['body'] ?? '' }}</textarea></div>
+                    <div class="admin-field"><label>Card {{ $index + 1 }} icon</label><input type="text" name="sections[core][cards][{{ $index }}][icon]" value="{{ $card['icon'] ?? 'code' }}" placeholder="code, globe, design, support"></div>
+                    <div class="admin-field"><label>Title</label><input type="text" name="sections[core][cards][{{ $index }}][title]" value="{{ $card['title'] ?? '' }}"></div>
+                    <div class="admin-field admin-field--full"><label>Body</label><textarea name="sections[core][cards][{{ $index }}][body]" rows="2">{{ $card['body'] ?? '' }}</textarea></div>
+                    @foreach ($tags as $tagIndex => $tag)
+                        <div class="admin-field"><label>Tag {{ $tagIndex + 1 }}</label><input type="text" name="sections[core][cards][{{ $index }}][tags][{{ $tagIndex }}]" value="{{ $tag }}"></div>
+                    @endforeach
+                </div>
+            @endforeach
+
+            <h2 class="admin-section-title">Technology Stack</h2>
+            <div class="admin-form-grid">
+                <div class="admin-field"><label>Eyebrow</label><input type="text" name="sections[stack][eyebrow]" value="{{ $stack['eyebrow'] ?? '' }}"></div>
+                <div class="admin-field admin-field--full"><label>Title</label><input type="text" name="sections[stack][title]" value="{{ $stack['title'] ?? '' }}"></div>
+                <div class="admin-field admin-field--full"><label>Lead</label><textarea name="sections[stack][lead]" rows="2">{{ $stack['lead'] ?? '' }}</textarea></div>
+            </div>
+            @foreach ($groups as $index => $group)
+                @php $items = \App\Models\PageContent::ensureCount($group['items'] ?? [], 5, ''); @endphp
+                <div class="admin-form-grid admin-form-block">
+                    <div class="admin-field"><label>Group {{ $index + 1 }} label</label><input type="text" name="sections[stack][groups][{{ $index }}][label]" value="{{ $group['label'] ?? '' }}"></div>
+                    @foreach ($items as $itemIndex => $item)
+                        <div class="admin-field"><label>Item {{ $itemIndex + 1 }}</label><input type="text" name="sections[stack][groups][{{ $index }}][items][{{ $itemIndex }}]" value="{{ $item }}"></div>
+                    @endforeach
                 </div>
             @endforeach
 
@@ -85,12 +93,40 @@
                 </div>
             @endforeach
 
+            <h2 class="admin-section-title">Why Choose Us</h2>
+            <div class="admin-form-grid">
+                <div class="admin-field"><label>Eyebrow</label><input type="text" name="sections[why][eyebrow]" value="{{ $why['eyebrow'] ?? '' }}"></div>
+                <div class="admin-field admin-field--full"><label>Title</label><input type="text" name="sections[why][title]" value="{{ $why['title'] ?? '' }}"></div>
+                <div class="admin-field admin-field--full"><label>Lead</label><textarea name="sections[why][lead]" rows="2">{{ $why['lead'] ?? '' }}</textarea></div>
+            </div>
+            @foreach ($whyCards as $index => $card)
+                <div class="admin-form-grid admin-form-block">
+                    <div class="admin-field"><label>Card {{ $index + 1 }} title</label><input type="text" name="sections[why][cards][{{ $index }}][title]" value="{{ $card['title'] ?? '' }}"></div>
+                    <div class="admin-field admin-field--full"><label>Body</label><textarea name="sections[why][cards][{{ $index }}][body]" rows="2">{{ $card['body'] ?? '' }}</textarea></div>
+                </div>
+            @endforeach
+
+            <h2 class="admin-section-title">FAQ</h2>
+            <div class="admin-form-grid">
+                <div class="admin-field"><label>Eyebrow</label><input type="text" name="sections[faq][eyebrow]" value="{{ $faq['eyebrow'] ?? '' }}"></div>
+                <div class="admin-field admin-field--full"><label>Title</label><input type="text" name="sections[faq][title]" value="{{ $faq['title'] ?? '' }}"></div>
+                <div class="admin-field admin-field--full"><label>Lead</label><textarea name="sections[faq][lead]" rows="2">{{ $faq['lead'] ?? '' }}</textarea></div>
+            </div>
+            @foreach ($faqItems as $index => $item)
+                <div class="admin-form-grid admin-form-block">
+                    <div class="admin-field admin-field--full"><label>Question {{ $index + 1 }}</label><input type="text" name="sections[faq][items][{{ $index }}][question]" value="{{ $item['question'] ?? '' }}"></div>
+                    <div class="admin-field admin-field--full"><label>Answer</label><textarea name="sections[faq][items][{{ $index }}][answer]" rows="3">{{ $item['answer'] ?? '' }}</textarea></div>
+                </div>
+            @endforeach
+
             <h2 class="admin-section-title">CTA</h2>
             <div class="admin-form-grid">
                 <div class="admin-field"><label>Eyebrow</label><input type="text" name="sections[cta][eyebrow]" value="{{ $cta['eyebrow'] ?? '' }}"></div>
                 <div class="admin-field admin-field--full"><label>Title</label><input type="text" name="sections[cta][title]" value="{{ $cta['title'] ?? '' }}"></div>
                 <div class="admin-field admin-field--full"><label>Lead</label><textarea name="sections[cta][lead]" rows="2">{{ $cta['lead'] ?? '' }}</textarea></div>
             </div>
+
+            @include('backend.content.services-legacy', ['content' => $content])
 
             <div class="form-actions">
                 <button type="submit" class="admin-btn">Save services content</button>

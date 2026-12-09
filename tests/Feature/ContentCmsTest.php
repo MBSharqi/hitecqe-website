@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\PageContent;
+use App\Models\SiteImage;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -9,6 +11,48 @@ use Tests\TestCase;
 class ContentCmsTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_the_services_redesign_preserves_legacy_content_and_both_image_slots(): void
+    {
+        $engineering = ['title' => 'Existing engineering title', 'points' => ['Existing engineering detail']];
+        $design = ['title' => 'Existing design title', 'lead' => 'Existing design detail'];
+        $offerings = ['items' => [['title' => 'Existing offer', 'body' => 'Existing offer description']]];
+
+        PageContent::putSection('services', 'engineering', $engineering);
+        PageContent::putSection('services', 'design', $design);
+        PageContent::putSection('services', 'offerings', $offerings);
+        SiteImage::query()->create(['slot' => 'services.engineering', 'path' => 'site/services/engineering.jpg']);
+        SiteImage::query()->create(['slot' => 'services.design', 'path' => 'site/services/design.jpg']);
+
+        $this->get('/services')->assertOk()
+            ->assertSee($engineering['title'])
+            ->assertSee($engineering['points'][0])
+            ->assertSee($design['title'])
+            ->assertSee($design['lead'])
+            ->assertSee($offerings['items'][0]['title'])
+            ->assertSee($offerings['items'][0]['body'])
+            ->assertSee('storage/site/services/engineering.jpg', false)
+            ->assertSee('storage/site/services/design.jpg', false);
+
+        $this->actingAs(User::factory()->admin()->create())
+            ->get('/admin/content/services')->assertOk()->assertSee($engineering['title']);
+        $this->put('/admin/content/services', [
+            'sections' => ['hero' => ['title' => 'New design title']],
+        ])->assertRedirect();
+        $this->assertSame($offerings, PageContent::page('services')['offerings']);
+
+        $this->put('/admin/content/services', [
+            'sections' => ['engineering' => ['title' => 'Edited engineering', 'points' => ['Edited detail']]],
+        ])->assertRedirect();
+        $this->get('/services')->assertOk()->assertSee('Edited engineering')->assertSee('New design title');
+    }
+
+    public function test_a_services_slot_can_display_an_image_without_a_legacy_text_record(): void
+    {
+        SiteImage::query()->create(['slot' => 'services.design', 'path' => 'site/services/design.jpg']);
+
+        $this->get('/services')->assertOk()->assertSee('storage/site/services/design.jpg', false);
+    }
 
     public function test_site_settings_appear_on_contact_and_footer(): void
     {
@@ -125,27 +169,31 @@ class ContentCmsTest extends TestCase
             ->put('/admin/content/services', [
                 'sections' => [
                     'hero' => [
-                        'eyebrow' => 'Services',
+                        'badge' => 'Services badge',
                         'title' => 'Services title from CMS',
                         'lead' => 'Services lead from CMS',
+                        'primary_cta' => 'Primary CTA',
+                        'secondary_cta' => 'Secondary CTA',
                     ],
-                    'engineering' => [
-                        'eyebrow' => 'Engineering',
-                        'title' => 'Engineering title',
-                        'lead' => 'Engineering lead',
-                        'points' => ['Eng point'],
+                    'core' => [
+                        'eyebrow' => 'Core',
+                        'title' => 'Core title',
+                        'lead' => 'Core lead',
+                        'cards' => [
+                            [
+                                'icon' => 'code',
+                                'title' => 'Custom Software card',
+                                'body' => 'Card body',
+                                'tags' => ['Laravel', 'APIs'],
+                            ],
+                        ],
                     ],
-                    'design' => [
-                        'eyebrow' => 'Design',
-                        'title' => 'Design title',
-                        'lead' => 'Design lead',
-                        'points' => ['Design point'],
-                    ],
-                    'offerings' => [
-                        'eyebrow' => 'Offerings',
-                        'title' => 'Offerings title',
-                        'items' => [
-                            ['title' => 'Offering A', 'body' => 'Offering body'],
+                    'stack' => [
+                        'eyebrow' => 'Stack',
+                        'title' => 'Stack title',
+                        'lead' => 'Stack lead',
+                        'groups' => [
+                            ['label' => 'Backend', 'items' => ['Laravel', 'MySQL']],
                         ],
                     ],
                     'process' => [
@@ -154,6 +202,22 @@ class ContentCmsTest extends TestCase
                         'lead' => 'Process lead',
                         'steps' => [
                             ['title' => 'Step A', 'body' => 'Step body'],
+                        ],
+                    ],
+                    'why' => [
+                        'eyebrow' => 'Why',
+                        'title' => 'Why title',
+                        'lead' => 'Why lead',
+                        'cards' => [
+                            ['title' => 'Why card', 'body' => 'Why body'],
+                        ],
+                    ],
+                    'faq' => [
+                        'eyebrow' => 'FAQ',
+                        'title' => 'FAQ title',
+                        'lead' => 'FAQ lead',
+                        'items' => [
+                            ['question' => 'FAQ question?', 'answer' => 'FAQ answer'],
                         ],
                     ],
                     'cta' => [
@@ -173,7 +237,7 @@ class ContentCmsTest extends TestCase
         $this->get('/services')
             ->assertOk()
             ->assertSee('Services title from CMS')
-            ->assertSee('Engineering title')
-            ->assertSee('Offering A');
+            ->assertSee('Custom Software card')
+            ->assertSee('FAQ question?');
     }
 }

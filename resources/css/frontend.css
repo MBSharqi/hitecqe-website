@@ -1045,23 +1045,11 @@ body.nav-open {
     border-top: 1px solid rgba(39, 39, 42, 0.9);
 }
 
-.site-footer__copy {
+.site-footer__copy,
+.site-footer__note {
     margin: 0;
     font-size: 0.75rem;
     color: #71717a;
-}
-
-.site-footer__legal {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 1rem 1.4rem;
-    font-size: 0.75rem;
-    color: #71717a;
-}
-
-.site-footer__legal a:hover {
-    color: #d4d4d8;
 }
 
 .site-footer__signature {
@@ -1122,28 +1110,6 @@ body.nav-open {
     text-transform: uppercase;
     color: #71717a;
     text-align: center;
-}
-
-.page-shell {
-    margin-top: calc(var(--header-h) + 2rem);
-    margin-bottom: 3rem;
-    background: var(--paper);
-    border: 1px solid var(--line);
-    border-radius: 1.25rem;
-    padding: clamp(1.5rem, 4vw, 2.75rem);
-}
-
-.page-shell h1 {
-    margin: 0 0 0.75rem;
-    font-family: var(--font-display);
-    font-size: clamp(1.9rem, 4vw, 2.8rem);
-    letter-spacing: -0.03em;
-}
-
-.page-shell p {
-    margin: 0;
-    color: var(--ink-soft);
-    max-width: 40rem;
 }
 
 .page-hero {
@@ -2231,10 +2197,6 @@ body.has-page-bg .site-header:not(.is-scrolled) .nav-toggle:hover {
     .site-footer__bottom {
         flex-direction: column;
         text-align: center;
-    }
-
-    .site-footer__legal {
-        justify-content: center;
     }
 
     .service-row {

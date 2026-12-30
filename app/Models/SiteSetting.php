@@ -39,10 +39,9 @@ class SiteSetting extends Model
 
         return [
             'email' => $email,
-            'notification_email' => $this->notification_email
-                ?: ($defaults['notification_email'] ?? $email),
+            'notification_email' => $this->notification_email ?: $email,
             'phone' => $phone,
-            'phone_link' => preg_replace('/[^\d+]/', '', $whatsappNumber ? $this->phone_link : $phone),
+            'phone_link' => preg_replace('/[^\d+]/', '', $phone),
             'whatsapp_url' => $whatsappNumber ? 'https://wa.me/'.$whatsappNumber : null,
             'facebook_url' => $this->facebook_url,
             'instagram_url' => $this->instagram_url,

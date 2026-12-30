@@ -5,7 +5,6 @@ namespace App\Support;
 use App\Models\Post;
 use App\Models\Project;
 use App\Models\SiteImage;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class Seo
@@ -74,7 +73,7 @@ class Seo
         return once(function (): string {
             $logo = SiteImage::keyed()->get('brand.logo');
 
-            if ($logo?->url() && Storage::disk('public')->exists($logo->path)) {
+            if ($logo?->url()) {
                 return self::asset('storage/'.$logo->path);
             }
 

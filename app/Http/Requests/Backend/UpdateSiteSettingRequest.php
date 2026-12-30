@@ -18,12 +18,6 @@ class UpdateSiteSettingRequest extends FormRequest
                 $this->merge([$field => null]);
             }
         }
-
-        if ($this->missing('phone_link') && is_string($this->input('phone')) && filled($this->input('phone'))) {
-            $this->merge([
-                'phone_link' => preg_replace('/[^\d+]/', '', (string) $this->input('phone')),
-            ]);
-        }
     }
 
     public function rules(): array

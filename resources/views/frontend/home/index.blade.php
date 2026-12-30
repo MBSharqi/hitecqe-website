@@ -58,7 +58,7 @@
                         <a href="{{ route('portfolio') }}" class="btn-quiet">View our work</a>
                     </div>
                     <div class="hero__slider-nav" data-hero-item>
-                        <div class="hero__dots" role="tablist" aria-label="Hero slides">
+                        <div class="hero__dots" role="group" aria-label="Hero slides" hidden>
                             @foreach (($homeHero['slides'] ?? []) as $index => $slide)
                                 <button type="button" class="hero__dot {{ $index === 0 ? 'is-active' : '' }}" data-hero-dot aria-label="Slide {{ $index + 1 }}"></button>
                             @endforeach
@@ -137,7 +137,7 @@
                     @foreach ($homeStats as $stat)
                         <article class="stat-card" data-stagger-item>
                             <p class="stat-card__value">
-                                <span data-count="{{ (int) ($stat['value'] ?? 0) }}" data-suffix="{{ $stat['suffix'] ?? '' }}">0</span>
+                                <span data-count="{{ (int) ($stat['value'] ?? 0) }}" data-suffix="{{ $stat['suffix'] ?? '' }}">{{ (int) ($stat['value'] ?? 0) }}{{ $stat['suffix'] ?? '' }}</span>
                             </p>
                             <p class="stat-card__label">{{ $stat['label'] ?? '' }}</p>
                         </article>
@@ -356,7 +356,7 @@
                         @endforeach
                     </div>
                     @if ($testimonials->count() > 1)
-                        <div class="testimonials-nav" data-reveal>
+                        <div class="testimonials-nav" data-reveal hidden>
                             <button type="button" class="testimonials-nav__btn" data-testimonial-prev aria-label="Previous testimonial">←</button>
                             <button type="button" class="testimonials-nav__btn" data-testimonial-next aria-label="Next testimonial">→</button>
                         </div>

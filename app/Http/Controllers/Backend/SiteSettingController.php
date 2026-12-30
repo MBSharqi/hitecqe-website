@@ -16,6 +16,7 @@ class SiteSettingController extends Controller
 
         return view('backend.settings.edit', [
             'settings' => $settings->resolved(),
+            'notificationEmail' => $settings->notification_email,
             'whatsappNumber' => $settings->phone_link,
         ]);
     }

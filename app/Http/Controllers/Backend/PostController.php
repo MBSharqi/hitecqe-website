@@ -6,11 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Backend\StorePostRequest;
 use App\Http\Requests\Backend\UpdatePostRequest;
 use App\Models\Post;
+use App\Support\PublicImages;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use RuntimeException;
 
 class PostController extends Controller
 {
@@ -28,17 +28,22 @@ class PostController extends Controller
         return view('backend.posts.create', ['post' => null]);
     }
 
-    public function store(StorePostRequest $request): RedirectResponse
+    public function store(StorePostRequest $request, PublicImages $images): RedirectResponse
     {
         $data = $request->safe()->except(['cover_image']);
         $data['slug'] = Post::makeSlug($data['title']);
         $data['published_at'] = $this->resolvePublishedAt($data['status'], $data['published_at'] ?? null);
 
-        if ($request->hasFile('cover_image')) {
-            $data['cover_image'] = $this->storeCover($request->file('cover_image'));
-        }
+        $error = $images->change(function (?string $path) use ($data): ?string {
+            $post = new Post($data + ['cover_image' => $path]);
+            throw_unless($post->save(), RuntimeException::class);
 
-        Post::create($data);
+            return null;
+        }, $request->file('cover_image'), 'posts/covers');
+
+        if ($error !== null) {
+            return back()->withInput()->withErrors(['cover_image' => $error]);
+        }
 
         return redirect()
             ->route('admin.posts.index')
@@ -50,32 +55,32 @@ class PostController extends Controller
         return view('backend.posts.edit', compact('post'));
     }
 
-    public function update(UpdatePostRequest $request, Post $post): RedirectResponse
+    public function update(UpdatePostRequest $request, PublicImages $images, Post $post): RedirectResponse
     {
         $data = $request->safe()->except(['cover_image', 'remove_cover']);
-        $data['slug'] = Post::makeSlug($data['title'], $post->id);
-        $data['published_at'] = $this->resolvePublishedAt(
-            $data['status'],
-            $data['published_at'] ?? null,
-            $post->published_at
-        );
+        $remove = $request->boolean('remove_cover');
+        $error = $images->change(function (?string $path) use ($post, $data, $remove): ?string {
+            $current = Post::query()->lockForUpdate()->findOrFail($post->id);
+            $data['slug'] = Post::makeSlug($data['title'], $current->id);
+            $data['published_at'] = $this->resolvePublishedAt(
+                $data['status'],
+                $data['published_at'] ?? null,
+                $current->published_at
+            );
+            $previous = null;
 
-        $previousCover = null;
+            if ($path !== null || $remove) {
+                $previous = $current->isStoredCover() ? $current->cover_image : null;
+                $data['cover_image'] = $path;
+            }
 
-        if ($request->boolean('remove_cover')) {
-            $previousCover = $post->isStoredCover() ? $post->cover_image : null;
-            $data['cover_image'] = null;
-        }
+            throw_unless($current->update($data), RuntimeException::class);
 
-        if ($request->hasFile('cover_image')) {
-            $previousCover = $post->isStoredCover() ? $post->cover_image : null;
-            $data['cover_image'] = $this->storeCover($request->file('cover_image'));
-        }
+            return $previous;
+        }, $request->file('cover_image'), 'posts/covers');
 
-        $post->update($data);
-
-        if ($previousCover) {
-            Storage::disk('public')->delete($previousCover);
+        if ($error !== null) {
+            return back()->withInput()->withErrors(['cover_image' => $error]);
         }
 
         return redirect()
@@ -83,26 +88,22 @@ class PostController extends Controller
             ->with('success', 'Post updated successfully.');
     }
 
-    public function destroy(Post $post): RedirectResponse
+    public function destroy(PublicImages $images, Post $post): RedirectResponse
     {
-        $this->deleteStoredCover($post);
-        $post->delete();
+        $error = $images->change(function () use ($post): ?string {
+            $current = Post::query()->lockForUpdate()->findOrFail($post->id);
+            throw_unless($current->delete(), RuntimeException::class);
+
+            return $current->isStoredCover() ? $current->cover_image : null;
+        });
+
+        if ($error !== null) {
+            return redirect()->route('admin.posts.index')->with('image_error', $error);
+        }
 
         return redirect()
             ->route('admin.posts.index')
             ->with('success', 'Post deleted successfully.');
-    }
-
-    private function storeCover(UploadedFile $file): string
-    {
-        return $file->store('posts/covers', 'public');
-    }
-
-    private function deleteStoredCover(Post $post): void
-    {
-        if ($post->isStoredCover()) {
-            Storage::disk('public')->delete($post->cover_image);
-        }
     }
 
     private function resolvePublishedAt(string $status, ?string $publishedAt, ?Carbon $existing = null): ?Carbon

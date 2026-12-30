@@ -1,59 +1,25 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Hitecqe Solutions
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Laravel 12 website and CMS for Hitecqe Solutions.
 
-## About Laravel
+## Local setup
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Use a patched PHP 8.4 release, a current Composer 2 release, and Node.js 24 LTS. The frontend also accepts Node.js 22.12+ on the 22.x line. Enable the [Laravel PHP extensions](https://laravel.com/docs/12.x/deployment#server-requirements), plus `pdo_mysql` for MySQL, `pdo_sqlite` and GD for tests, and ZIP for Composer downloads.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+1. Run `composer install` and `npm ci`.
+2. For a new local installation, copy `.env.example` to `.env` and set the credentials for a dedicated local MySQL or MariaDB database. Run `php artisan key:generate` once when creating that environment.
+3. Run `php artisan migrate` and `php artisan storage:link`. The default seeder is optional and initializes site settings. Demo content is available only in local and testing environments.
+4. Provision an administrator with `php artisan app:create-admin --email=you@example.test --name="Site Admin"` and enter a password at the hidden prompt. Reusing an existing email changes that account's password and revokes its database sessions.
+5. Run `npm run build`, then `php artisan serve`. Visit [the local site](http://127.0.0.1:8000) or [admin](http://127.0.0.1:8000/admin/login). For live asset changes, run `npm run dev` in a second terminal.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Run `composer test` for the feature suite. It requires in-memory SQLite and array mail, checks the resolved configuration before database refresh, and uses fake local and public disks. Never point the test suite at a persistent database.
 
-## Learning Laravel
+## cPanel release checklist
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
-
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-## Laravel Sponsors
-
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
-
-### Premium Partners
-
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+1. **Stage a reviewed commit.** Build with `npm ci` and `npm run build` on Node 24 LTS. Package `public/build/manifest.json` with all its hashed assets. Install locked PHP dependencies with `composer install --no-dev --prefer-dist --optimize-autoloader`. Run `composer check-platform-reqs --no-dev` using the cPanel PHP CLI and verify the web PHP version and extensions separately. Run the Composer and npm audits before packaging.
+2. **Check domain isolation.** The primary Hitecqe site must serve this app's `public/` directory. ScholarUp needs its independent document root, database and user, environment, application key, sessions, storage, and release path. Have the hosting provider verify the mapping if cPanel limits changes to the primary domain. [cPanel domain management](https://docs.cpanel.net/cpanel/domains/domains/manage-the-domain/138/)
+3. **Configure the Hitecqe environment.** Set `APP_ENV=production`, `APP_DEBUG=false`, `APP_NAME="Hitecqe Solutions"` and `APP_URL=https://hitecqesolutions.online`. Set `APP_TIMEZONE=Asia/Colombo` on a fresh production installation. For imported date-sensitive content, verify timestamps and scheduled posts after changing the application timezone. Use dedicated database credentials and a dedicated session cookie such as `SESSION_COOKIE=hitecqe_solutions_session`. Keep `SESSION_DOMAIN=null` for host-only cookies. Set `SESSION_SECURE_COOKIE=true`, `SESSION_HTTP_ONLY=true`, and `SESSION_SAME_SITE=lax`. Use `LOG_CHANNEL=daily` and `LOG_LEVEL=info`, and keep logs private.
+4. **Back up and migrate.** Take a Hitecqe-only database backup and snapshot of `storage/app/public`, and rehearse restoring both. Verify the target database and storage paths before running `php artisan migrate --force`. Move approved CMS rows and uploads together if importing content. Run `php artisan storage:link` for this release and verify the link points to its Hitecqe uploads. Grant the PHP process write access to `storage` and `bootstrap/cache`. Serve files and assets with the correct MIME types. [Laravel deployment](https://laravel.com/docs/12.x/deployment) · [Laravel public disk](https://laravel.com/docs/12.x/filesystem)
+5. **Preserve keys and accounts.** Generate a dedicated application key only for a new environment. Never regenerate an existing key or reset an existing database during a routine release. Use the explicit admin command from local setup with the approved production identity when provisioning is needed.
+6. **Verify HTTPS, mail, and headers.** Enable the Hitecqe certificate and HTTPS redirect. Configure authenticated SMTP with a verified sender and check the intended inbox in Settings. An empty notification inbox setting uses the current public email. Review browser console CSP findings on staging with `SECURITY_CSP_REPORT_ONLY=true`. Enable `SECURITY_HSTS=true` only after verifying HTTPS and proxy handling for Hitecqe. It applies only to the current HTTPS host. Check the app's security headers and coordinate separate static-file headers with the host.
+7. **Cache and smoke-test.** Run `php artisan config:cache`, `php artisan route:cache`, and `php artisan view:cache` after setting the production environment. Verify the public pages and SEO, admin login, upload URLs, the contact inbox, and SMTP on authorized staging. Retain the previous release, including its build assets. Roll back the artifact when the schema is compatible. Use the tested Hitecqe-only data and uploads restore if the release requires a database rollback.

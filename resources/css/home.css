@@ -211,12 +211,9 @@ body.is-home .btn-signal--shine:hover::after {
     transform: translateX(120%);
 }
 
-body.is-home [data-hero-item] {
+body.is-home.home-ready [data-hero-item] {
     opacity: 0;
     transform: translateY(28px);
-}
-
-body.is-home.home-ready [data-hero-item] {
     animation: home-rise 0.9s var(--home-ease) forwards;
 }
 
@@ -272,12 +269,12 @@ body.is-home .trust-stat:hover {
     box-shadow: var(--shadow-md);
 }
 
-body.is-home [data-stagger-item] {
+body.is-home [data-stagger-item].will-stagger {
     opacity: 0;
     transform: translateY(22px);
 }
 
-body.is-home [data-stagger-item].is-stagger-visible {
+body.is-home [data-stagger-item].will-stagger.is-stagger-visible {
     animation: home-rise 0.75s var(--home-ease) forwards;
 }
 
@@ -357,12 +354,12 @@ body.is-home .craft__steps--home {
     position: relative;
 }
 
-body.is-home .craft__steps--home li {
+body.is-home .craft__steps--home li.will-stagger {
     opacity: 0;
     transform: translateX(-16px);
 }
 
-body.is-home .craft__steps--home li.is-stagger-visible {
+body.is-home .craft__steps--home li.will-stagger.is-stagger-visible {
     animation: home-slide-in 0.7s var(--home-ease) forwards;
 }
 
@@ -661,11 +658,12 @@ body.is-home .testimonial-card {
     border-radius: var(--radius-lg);
     background: var(--paper);
     box-shadow: var(--shadow-sm);
-    display: none;
 }
 
-body.is-home .testimonial-card.is-active {
-    display: block;
+body.is-home .testimonials-grid.is-enhanced .testimonial-card:not(.is-active),
+body.is-home .hero__dots[hidden],
+body.is-home .testimonials-nav[hidden] {
+    display: none;
 }
 
 body.is-home .testimonial-card p {
@@ -807,9 +805,9 @@ body.is-home .testimonials-nav__btn:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    body.is-home [data-hero-item],
-    body.is-home [data-stagger-item],
-    body.is-home .craft__steps--home li {
+    body.is-home.home-ready [data-hero-item],
+    body.is-home [data-stagger-item].will-stagger,
+    body.is-home .craft__steps--home li.will-stagger {
         opacity: 1;
         transform: none;
         animation: none;

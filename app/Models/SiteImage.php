@@ -55,17 +55,12 @@ class SiteImage extends Model
 
     public function url(): ?string
     {
-        if (! $this->path || preg_match('/\.svgz?$/i', $this->path)) {
+        if (! $this->path
+            || preg_match('/\.svgz?$/i', $this->path)
+            || ! Storage::disk('public')->fileExists($this->path)) {
             return null;
         }
 
         return asset('storage/'.$this->path);
-    }
-
-    public function deleteStoredFile(): void
-    {
-        if ($this->path && Storage::disk('public')->exists($this->path)) {
-            Storage::disk('public')->delete($this->path);
-        }
     }
 }

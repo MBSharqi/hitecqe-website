@@ -26,7 +26,7 @@
                             <img
                                 src="{{ $preview }}"
                                 alt="{{ $meta['label'] }}"
-                                class="{{ $hasImage || isset(config('site_images.defaults')[$slot]) ? '' : 'is-placeholder' }}"
+                                class="{{ $preview === placeholder_image_url() ? 'is-placeholder' : '' }}"
                             >
                         </div>
                         <div class="image-slot__body">

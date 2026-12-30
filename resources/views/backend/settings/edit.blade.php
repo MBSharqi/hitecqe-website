@@ -24,7 +24,7 @@
 
                 <div class="admin-field">
                     <label for="notification_email">Notification email</label>
-                    <input id="notification_email" type="email" name="notification_email" value="{{ old('notification_email', $settings['notification_email']) }}">
+                    <input id="notification_email" type="email" name="notification_email" value="{{ old('notification_email', $notificationEmail) }}">
                     <p class="admin-help">Receives an email when someone submits the contact form. Falls back to public email if empty.</p>
                     @error('notification_email') <p class="admin-error">{{ $message }}</p> @enderror
                 </div>
@@ -36,7 +36,7 @@
                 </div>
 
                 <div class="admin-field">
-                    <label for="phone_link">WhatsApp / click-to-call number</label>
+                    <label for="phone_link">WhatsApp number</label>
                     <input id="phone_link" type="tel" name="phone_link" value="{{ old('phone_link', $whatsappNumber) }}">
                     <p class="admin-help">Include the country code. Leave blank to hide WhatsApp and use the displayed phone number for calls.</p>
                     @error('phone_link') <p class="admin-error">{{ $message }}</p> @enderror

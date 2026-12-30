@@ -53,6 +53,9 @@
                 @if (session('success'))
                     <div class="admin-alert">{{ session('success') }}</div>
                 @endif
+                @if (session('image_error'))
+                    <p class="admin-error" role="alert">{{ session('image_error') }}</p>
+                @endif
 
                 @yield('content')
             </div>

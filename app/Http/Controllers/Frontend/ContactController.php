@@ -35,7 +35,7 @@ class ContactController extends Controller
 
     private function notifyTeam(ContactMessage $message): void
     {
-        $recipient = setting('notification_email') ?: setting('email');
+        $recipient = setting('notification_email');
 
         if (blank($recipient)) {
             return;
@@ -46,7 +46,7 @@ class ContactController extends Controller
         } catch (Throwable $exception) {
             Log::warning('Contact notification email failed.', [
                 'message_id' => $message->id,
-                'error' => $exception->getMessage(),
+                'exception_type' => $exception::class,
             ]);
         }
     }

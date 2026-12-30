@@ -3,7 +3,6 @@
 return [
     'settings' => [
         'email' => 'hitecqesolutions@gmail.com',
-        'notification_email' => 'hitecqesolutions@gmail.com',
         'phone' => '+94 78 812 1318',
         'address' => 'Colombo, Sri Lanka',
         'hours' => 'Mon–Fri, 10:00–18:00 SLST',

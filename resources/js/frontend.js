@@ -1,7 +1,5 @@
 const header = document.querySelector('[data-site-header]');
-const menu = document.querySelector('[data-site-menu]');
-const openBtn = document.querySelector('[data-nav-open]');
-const closeBtn = document.querySelector('[data-nav-close]');
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 const onScroll = () => {
     if (!header) {
@@ -14,46 +12,80 @@ const onScroll = () => {
 onScroll();
 window.addEventListener('scroll', onScroll, { passive: true });
 
-const setMenuOpen = (open) => {
-    if (!menu || !openBtn) {
-        return;
-    }
+const menu = document.querySelector('[data-site-menu]');
+const openBtn = document.querySelector('[data-nav-open]');
+const closeBtn = document.querySelector('[data-nav-close]');
 
-    openBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    document.body.classList.toggle('nav-open', open);
+if (header && menu && openBtn && closeBtn) {
+    const disclosure = openBtn.parentElement;
+    let closeTimer;
 
-    if (open) {
-        menu.hidden = false;
-        requestAnimationFrame(() => {
-            menu.classList.add('is-open');
-        });
-        return;
-    }
+    const setMenuOpen = (open, restoreFocus = true) => {
+        window.clearTimeout(closeTimer);
+        disclosure.open = open;
+        openBtn.setAttribute('aria-expanded', String(open));
+        document.body.classList.toggle('nav-open', open);
+        menu.inert = !open;
 
-    menu.classList.remove('is-open');
-    window.setTimeout(() => {
-        if (!menu.classList.contains('is-open')) {
-            menu.hidden = true;
+        if (open) {
+            menu.hidden = false;
+            closeBtn.focus();
+            requestAnimationFrame(() => {
+                if (disclosure.open) {
+                    menu.classList.add('is-open');
+                }
+            });
+            return;
         }
-    }, 300);
-};
 
-openBtn?.addEventListener('click', () => setMenuOpen(true));
-closeBtn?.addEventListener('click', () => setMenuOpen(false));
+        menu.classList.remove('is-open');
+        closeTimer = window.setTimeout(() => { menu.hidden = true; }, reducedMotion.matches ? 0 : 300);
+        if (restoreFocus) {
+            openBtn.focus();
+        }
+    };
 
-menu?.querySelectorAll('a').forEach((link) => {
-    link.addEventListener('click', () => setMenuOpen(false));
-});
+    const links = menu.querySelectorAll('a[href]');
+    const lastLink = links[links.length - 1];
+    openBtn.addEventListener('click', (event) => {
+        event.preventDefault();
+        setMenuOpen(!disclosure.open);
+    });
+    closeBtn.addEventListener('click', () => setMenuOpen(false));
+    links.forEach((link) => link.addEventListener('click', () => setMenuOpen(false)));
+    menu.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            setMenuOpen(false);
+        }
+        if (event.key === 'Tab' && lastLink) {
+            if (event.shiftKey && document.activeElement === closeBtn) {
+                event.preventDefault();
+                lastLink.focus();
+            } else if (!event.shiftKey && document.activeElement === lastLink) {
+                event.preventDefault();
+                closeBtn.focus();
+            }
+        }
+    });
+    window.matchMedia('(min-width: 992px)').addEventListener('change', (event) => {
+        if (event.matches && disclosure.open) {
+            setMenuOpen(false, false);
+        }
+    });
 
-document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') {
-        setMenuOpen(false);
-    }
-});
+    // Move the overlay outside the transformed header once its controls are ready.
+    menu.hidden = true;
+    closeBtn.hidden = false;
+    disclosure.open = false;
+    openBtn.setAttribute('aria-expanded', 'false');
+    menu.setAttribute('role', 'dialog');
+    menu.setAttribute('aria-modal', 'true');
+    menu.setAttribute('aria-label', 'Mobile navigation');
+    header.after(menu);
+}
 
-const revealNodes = document.querySelectorAll('[data-reveal]');
-
-if ('IntersectionObserver' in window) {
+if ('IntersectionObserver' in window && !reducedMotion.matches) {
     const observer = new IntersectionObserver(
         (entries) => {
             entries.forEach((entry) => {
@@ -66,16 +98,24 @@ if ('IntersectionObserver' in window) {
         { threshold: 0.16, rootMargin: '0px 0px -6% 0px' }
     );
 
-    revealNodes.forEach((node) => observer.observe(node));
-} else {
-    revealNodes.forEach((node) => node.classList.add('is-visible'));
+    document.querySelectorAll('[data-reveal]').forEach((node) => {
+        observer.observe(node);
+        node.classList.add('will-reveal');
+    });
 }
 
 const waPrompt = document.querySelector('[data-wa-prompt]');
 const waPromptClose = document.querySelector('[data-wa-prompt-close]');
 const waPromptKey = 'hitecqe_wa_prompt_dismissed';
 
-if (waPrompt && !sessionStorage.getItem(waPromptKey)) {
+let waPromptDismissed = false;
+try {
+    waPromptDismissed = sessionStorage.getItem(waPromptKey) === '1';
+} catch {
+    // The prompt still works for the current page when storage is unavailable.
+}
+
+if (waPrompt && !waPromptDismissed) {
     window.setTimeout(() => {
         waPrompt.hidden = false;
         requestAnimationFrame(() => {
@@ -86,41 +126,14 @@ if (waPrompt && !sessionStorage.getItem(waPromptKey)) {
 
 waPromptClose?.addEventListener('click', () => {
     waPrompt?.classList.remove('is-visible');
-    sessionStorage.setItem(waPromptKey, '1');
+    try {
+        sessionStorage.setItem(waPromptKey, '1');
+    } catch {
+        // Dismissal is still applied to the current page.
+    }
     window.setTimeout(() => {
         if (waPrompt) {
             waPrompt.hidden = true;
         }
     }, 280);
-});
-
-document.querySelectorAll('[data-faq]').forEach((list) => {
-    list.querySelectorAll('[data-faq-item]').forEach((item) => {
-        const trigger = item.querySelector('[data-faq-trigger]');
-        const panel = item.querySelector('.faq-item__panel');
-
-        if (!trigger || !panel) {
-            return;
-        }
-
-        trigger.addEventListener('click', () => {
-            const isOpen = item.classList.contains('is-open');
-
-            list.querySelectorAll('[data-faq-item]').forEach((other) => {
-                const otherTrigger = other.querySelector('[data-faq-trigger]');
-                const otherPanel = other.querySelector('.faq-item__panel');
-                other.classList.remove('is-open');
-                otherTrigger?.setAttribute('aria-expanded', 'false');
-                if (otherPanel) {
-                    otherPanel.hidden = true;
-                }
-            });
-
-            if (!isOpen) {
-                item.classList.add('is-open');
-                trigger.setAttribute('aria-expanded', 'true');
-                panel.hidden = false;
-            }
-        });
-    });
 });

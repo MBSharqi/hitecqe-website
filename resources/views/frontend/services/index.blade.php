@@ -146,17 +146,17 @@
                         <a href="{{ route('contact') }}" class="text-link">Contact us →</a>
                     </p>
                 </div>
-                <div class="faq-list" data-faq>
+                <div class="faq-list">
                     @foreach (($faq['items'] ?? []) as $index => $item)
-                        <div class="faq-item{{ $index === 0 ? ' is-open' : '' }}" data-faq-item>
-                            <button type="button" class="faq-item__trigger" data-faq-trigger aria-expanded="{{ $index === 0 ? 'true' : 'false' }}">
+                        <details class="faq-item" name="services-faq" @if ($index === 0) open @endif>
+                            <summary class="faq-item__trigger">
                                 <span>{{ $item['question'] ?? '' }}</span>
                                 <span class="faq-item__icon" aria-hidden="true"></span>
-                            </button>
-                            <div class="faq-item__panel" @if ($index !== 0) hidden @endif>
+                            </summary>
+                            <div class="faq-item__panel">
                                 <p>{{ $item['answer'] ?? '' }}</p>
                             </div>
-                        </div>
+                        </details>
                     @endforeach
                 </div>
             </div>

@@ -3,9 +3,11 @@ const isHome = document.body.classList.contains('is-home');
 if (isHome) {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    requestAnimationFrame(() => {
-        document.body.classList.add('home-ready');
-    });
+    if (!reducedMotion) {
+        requestAnimationFrame(() => {
+            document.body.classList.add('home-ready');
+        });
+    }
 
     const heroParallax = document.querySelector('[data-hero-parallax]');
 
@@ -51,17 +53,19 @@ if (isHome) {
             }
         };
 
-        dots.forEach((dot, i) => {
-            dot.addEventListener('click', () => {
-                stop();
-                show(i);
-                start();
+        if (slides.length > 1) {
+            dots.forEach((dot, i) => {
+                dot.addEventListener('click', () => {
+                    stop();
+                    show(i);
+                    start();
+                });
             });
-        });
-
-        sliderRoot.addEventListener('mouseenter', stop);
-        sliderRoot.addEventListener('mouseleave', start);
-        start();
+            dots[0]?.parentElement.removeAttribute('hidden');
+            sliderRoot.addEventListener('mouseenter', stop);
+            sliderRoot.addEventListener('mouseleave', start);
+            start();
+        }
     }
 
     const countersRoot = document.querySelector('[data-counters]');
@@ -128,11 +132,13 @@ if (isHome) {
     if (prevBtn && nextBtn && testimonials.length) {
         prevBtn.addEventListener('click', () => showTestimonial(testimonialIndex - 1));
         nextBtn.addEventListener('click', () => showTestimonial(testimonialIndex + 1));
+        testimonials[0].parentElement.classList.add('is-enhanced');
+        prevBtn.parentElement.removeAttribute('hidden');
     }
 
     const staggerContainers = document.querySelectorAll('[data-stagger]');
 
-    if ('IntersectionObserver' in window && staggerContainers.length) {
+    if ('IntersectionObserver' in window && !reducedMotion && staggerContainers.length) {
         const staggerObserver = new IntersectionObserver(
             (entries) => {
                 entries.forEach((entry) => {
@@ -154,10 +160,9 @@ if (isHome) {
             { threshold: 0.2, rootMargin: '0px 0px -5% 0px' }
         );
 
-        staggerContainers.forEach((node) => staggerObserver.observe(node));
-    } else {
-        document.querySelectorAll('[data-stagger-item]').forEach((item) => {
-            item.classList.add('is-stagger-visible');
+        staggerContainers.forEach((node) => {
+            staggerObserver.observe(node);
+            node.querySelectorAll('[data-stagger-item]').forEach((item) => item.classList.add('will-stagger'));
         });
     }
 }

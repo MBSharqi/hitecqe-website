@@ -46,32 +46,33 @@
                 <a href="{{ route('contact') }}" class="{{ request()->routeIs('contact') ? 'is-active' : '' }}">Contact</a>
             </nav>
             <a href="{{ route('contact') }}" class="site-nav__cta">Get Started</a>
-            <button class="nav-toggle" type="button" data-nav-open aria-controls="siteMenu" aria-expanded="false" aria-label="Open menu">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M4 12h16"></path>
-                    <path d="M4 18h16"></path>
-                    <path d="M4 6h16"></path>
-                </svg>
-            </button>
+            <details class="mobile-nav">
+                <summary class="nav-toggle" data-nav-open aria-controls="siteMenu" aria-label="Menu">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M4 12h16"></path>
+                        <path d="M4 18h16"></path>
+                        <path d="M4 6h16"></path>
+                    </svg>
+                </summary>
+                <div class="site-menu" id="siteMenu" data-site-menu>
+                    <button type="button" class="site-menu__close" data-nav-close aria-label="Close menu" hidden>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M18 6 6 18"></path>
+                            <path d="m6 6 12 12"></path>
+                        </svg>
+                    </button>
+                    <nav class="site-menu__nav" aria-label="Mobile">
+                        <a href="{{ route('home') }}">Home</a>
+                        <a href="{{ route('about') }}">About</a>
+                        <a href="{{ route('services') }}">Services</a>
+                        <a href="{{ route('portfolio') }}">Portfolio</a>
+                        <a href="{{ route('blog') }}">Blog</a>
+                        <a href="{{ route('contact') }}">Contact</a>
+                    </nav>
+                    <a href="{{ route('contact') }}" class="site-menu__cta">Get Started</a>
+                </div>
+            </details>
         </header>
-
-        <div class="site-menu" id="siteMenu" data-site-menu hidden>
-            <button type="button" class="site-menu__close" data-nav-close aria-label="Close menu">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M18 6 6 18"></path>
-                    <path d="m6 6 12 12"></path>
-                </svg>
-            </button>
-            <nav class="site-menu__nav" aria-label="Mobile">
-                <a href="{{ route('home') }}">Home</a>
-                <a href="{{ route('about') }}">About</a>
-                <a href="{{ route('services') }}">Services</a>
-                <a href="{{ route('portfolio') }}">Portfolio</a>
-                <a href="{{ route('blog') }}">Blog</a>
-                <a href="{{ route('contact') }}">Contact</a>
-            </nav>
-            <a href="{{ route('contact') }}" class="site-menu__cta">Get Started</a>
-        </div>
 
         <main class="site-main">
             @yield('content')
@@ -103,8 +104,8 @@
                         <div class="site-footer__meta">
                             @if ($footerPhone)
                                 <p>
-                                    <span>{{ $whatsappUrl ? 'WhatsApp / Call:' : 'Call:' }}</span>
-                                    <a class="is-phone" href="{{ $whatsappUrl ?? 'tel:'.setting('phone_link') }}">{{ $footerPhone }}</a>
+                                    <span>Call:</span>
+                                    <a class="is-phone" href="tel:{{ setting('phone_link') }}">{{ $footerPhone }}</a>
                                 </p>
                             @endif
                             @if ($footerEmail)

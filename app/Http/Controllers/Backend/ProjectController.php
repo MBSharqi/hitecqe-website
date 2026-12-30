@@ -6,10 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Backend\StoreProjectRequest;
 use App\Http\Requests\Backend\UpdateProjectRequest;
 use App\Models\Project;
+use App\Support\PublicImages;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use RuntimeException;
 
 class ProjectController extends Controller
 {
@@ -27,21 +27,26 @@ class ProjectController extends Controller
         return view('backend.projects.create', ['project' => null]);
     }
 
-    public function store(StoreProjectRequest $request): RedirectResponse
+    public function store(StoreProjectRequest $request, PublicImages $images): RedirectResponse
     {
         $data = $request->safe()->except(['cover_image']);
         $data['slug'] = Project::makeSlug($data['title']);
         $data['sort_order'] = (int) ($data['sort_order'] ?? 0);
 
-        if ($request->hasFile('cover_image')) {
-            $data['cover_image'] = $this->storeCover($request->file('cover_image'));
-        }
+        $error = $images->change(function (?string $path) use ($data): ?string {
+            if (! empty($data['is_featured'])) {
+                Project::clearFeatured();
+            }
 
-        if (! empty($data['is_featured'])) {
-            Project::clearFeatured();
-        }
+            $project = new Project($data + ['cover_image' => $path]);
+            throw_unless($project->save(), RuntimeException::class);
 
-        Project::create($data);
+            return null;
+        }, $request->file('cover_image'), 'projects/covers');
+
+        if ($error !== null) {
+            return back()->withInput()->withErrors(['cover_image' => $error]);
+        }
 
         return redirect()
             ->route('admin.projects.index')
@@ -53,32 +58,33 @@ class ProjectController extends Controller
         return view('backend.projects.edit', compact('project'));
     }
 
-    public function update(UpdateProjectRequest $request, Project $project): RedirectResponse
+    public function update(UpdateProjectRequest $request, PublicImages $images, Project $project): RedirectResponse
     {
         $data = $request->safe()->except(['cover_image', 'remove_cover']);
         $data['slug'] = Project::makeSlug($data['title'], $project->id);
         $data['sort_order'] = (int) ($data['sort_order'] ?? 0);
 
-        $previousCover = null;
+        $remove = $request->boolean('remove_cover');
+        $error = $images->change(function (?string $path) use ($project, $data, $remove): ?string {
+            $current = Project::query()->lockForUpdate()->findOrFail($project->id);
+            $previous = null;
 
-        if ($request->boolean('remove_cover')) {
-            $previousCover = $project->isStoredCover() ? $project->cover_image : null;
-            $data['cover_image'] = null;
-        }
+            if ($path !== null || $remove) {
+                $previous = $current->isStoredCover() ? $current->cover_image : null;
+                $data['cover_image'] = $path;
+            }
 
-        if ($request->hasFile('cover_image')) {
-            $previousCover = $project->isStoredCover() ? $project->cover_image : null;
-            $data['cover_image'] = $this->storeCover($request->file('cover_image'));
-        }
+            if (! empty($data['is_featured'])) {
+                Project::clearFeatured($current->id);
+            }
 
-        if (! empty($data['is_featured'])) {
-            Project::clearFeatured($project->id);
-        }
+            throw_unless($current->update($data), RuntimeException::class);
 
-        $project->update($data);
+            return $previous;
+        }, $request->file('cover_image'), 'projects/covers');
 
-        if ($previousCover) {
-            Storage::disk('public')->delete($previousCover);
+        if ($error !== null) {
+            return back()->withInput()->withErrors(['cover_image' => $error]);
         }
 
         return redirect()
@@ -86,25 +92,21 @@ class ProjectController extends Controller
             ->with('success', 'Project updated successfully.');
     }
 
-    public function destroy(Project $project): RedirectResponse
+    public function destroy(PublicImages $images, Project $project): RedirectResponse
     {
-        $this->deleteStoredCover($project);
-        $project->delete();
+        $error = $images->change(function () use ($project): ?string {
+            $current = Project::query()->lockForUpdate()->findOrFail($project->id);
+            throw_unless($current->delete(), RuntimeException::class);
+
+            return $current->isStoredCover() ? $current->cover_image : null;
+        });
+
+        if ($error !== null) {
+            return redirect()->route('admin.projects.index')->with('image_error', $error);
+        }
 
         return redirect()
             ->route('admin.projects.index')
             ->with('success', 'Project deleted successfully.');
-    }
-
-    private function storeCover(UploadedFile $file): string
-    {
-        return $file->store('projects/covers', 'public');
-    }
-
-    private function deleteStoredCover(Project $project): void
-    {
-        if ($project->isStoredCover()) {
-            Storage::disk('public')->delete($project->cover_image);
-        }
     }
 }

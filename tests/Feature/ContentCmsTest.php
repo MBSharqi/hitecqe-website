@@ -6,6 +6,7 @@ use App\Models\PageContent;
 use App\Models\SiteImage;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Once;
 use Tests\TestCase;
 
@@ -24,6 +25,8 @@ class ContentCmsTest extends TestCase
         PageContent::putSection('services', 'offerings', $offerings);
         SiteImage::query()->create(['slot' => 'services.engineering', 'path' => 'site/services/engineering.jpg']);
         SiteImage::query()->create(['slot' => 'services.design', 'path' => 'site/services/design.jpg']);
+        Storage::disk('public')->put('site/services/engineering.jpg', 'engineering fixture');
+        Storage::disk('public')->put('site/services/design.jpg', 'design fixture');
 
         $this->get('/services')->assertOk()
             ->assertSee($engineering['title'])
@@ -51,6 +54,7 @@ class ContentCmsTest extends TestCase
     public function test_a_services_slot_can_display_an_image_without_a_legacy_text_record(): void
     {
         SiteImage::query()->create(['slot' => 'services.design', 'path' => 'site/services/design.jpg']);
+        Storage::disk('public')->put('site/services/design.jpg', 'design fixture');
 
         $this->get('/services')->assertOk()->assertSee('storage/site/services/design.jpg', false);
     }

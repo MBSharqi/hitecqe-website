@@ -218,6 +218,10 @@ a {
     background: rgba(15, 23, 42, 0.06);
 }
 
+.nav-toggle::-webkit-details-marker {
+    display: none;
+}
+
 .site-menu {
     position: fixed;
     inset: 0;
@@ -241,12 +245,22 @@ a {
     pointer-events: auto;
 }
 
-.site-menu[hidden] {
-    display: none !important;
+.mobile-nav > .site-menu {
+    position: absolute;
+    inset: 100% 0 auto;
+    gap: 1rem;
+    max-height: 78vh;
+    overflow-y: auto;
+    opacity: 1;
+    pointer-events: auto;
 }
 
-.site-menu:not([hidden]) {
-    display: flex;
+.mobile-nav:not([open]) > .site-menu {
+    display: none;
+}
+
+.site-menu[hidden] {
+    display: none !important;
 }
 
 .site-menu__close {
@@ -268,6 +282,10 @@ a {
 
 .site-menu__close:hover {
     background: rgba(255, 255, 255, 0.1);
+}
+
+.site-menu__close[hidden] {
+    display: none;
 }
 
 .site-menu__nav {
@@ -315,7 +333,7 @@ body.nav-open {
         justify-content: center;
     }
 
-    .nav-toggle {
+    .mobile-nav {
         display: none;
     }
 }
@@ -2103,13 +2121,14 @@ body.has-page-bg .site-header:not(.is-scrolled) .nav-toggle:hover {
     cursor: pointer;
 }
 
-[data-reveal] {
+[data-reveal].will-reveal {
     opacity: 0;
     transform: translateY(30px);
     transition: opacity 0.95s var(--ease-out), transform 0.95s var(--ease-out);
 }
 
-[data-reveal].is-visible {
+[data-reveal].will-reveal.is-visible,
+[data-reveal].will-reveal:focus-within {
     opacity: 1;
     transform: translateY(0);
 }
@@ -2424,9 +2443,13 @@ body.nav-open .wa-float {
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
 
-    [data-reveal] {
+    [data-reveal].will-reveal {
         opacity: 1;
         transform: none;
+        transition: none;
+    }
+
+    .site-menu {
         transition: none;
     }
 

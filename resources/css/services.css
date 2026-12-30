@@ -348,6 +348,10 @@
     color: var(--ink);
 }
 
+.faq-item__trigger::-webkit-details-marker {
+    display: none;
+}
+
 .faq-item__icon {
     width: 1.35rem;
     height: 1.35rem;
@@ -377,7 +381,7 @@
     transform: translate(-50%, -50%);
 }
 
-.faq-item.is-open .faq-item__icon::after {
+.faq-item[open] .faq-item__icon::after {
     transform: translate(-50%, -50%) rotate(90deg);
     opacity: 0;
 }
